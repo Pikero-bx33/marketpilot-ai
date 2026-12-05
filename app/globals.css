@@ -160,7 +160,13 @@ a:hover {
   font-size: 0.875rem;
 }
 
-.primary-button {
+.report-actions {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.primary-button,
+.secondary-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -168,13 +174,30 @@ a:hover {
   min-height: 48px;
   padding: 0.65rem 1rem;
   border-radius: 8px;
-  background: var(--accent);
-  color: white;
   font-weight: 680;
 }
 
-.primary-button:hover {
+.primary-button {
+  background: var(--accent);
+  color: white;
+}
+
+.primary-button:hover:not(:disabled) {
   background: var(--accent-strong);
+}
+
+.secondary-button {
+  border: 1px solid #aebdd0;
+  color: var(--accent);
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.report-actions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 
 .sample-note,
@@ -275,7 +298,18 @@ a:hover {
   color: #314764;
 }
 
-.recommendation a,
+.recommendation-findings {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+  color: #314764;
+}
+
+.recommendation-findings .source-links {
+  margin-top: 0.2rem;
+}
+
+.recommendation h2 + p + a,
 .identity-rows + a {
   display: inline-block;
   margin-top: 0.7rem;
@@ -392,8 +426,9 @@ a:hover {
 }
 
 @media (min-width: 48rem) {
-  .primary-button {
-    justify-self: start;
+  .report-actions {
+    display: flex;
+    flex-wrap: wrap;
   }
 
   .report-grid {

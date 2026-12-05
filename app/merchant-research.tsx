@@ -1,38 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { marketplaceEvidence, markets, merchant } from "./merchant-evidence";
+import { marketplaceEvidence, markets, merchant, qualification, type GeneratedReport } from "./merchant-evidence";
 
-const qualification = [
-  { label: "Online selling", status: "Met" },
-  { label: "Gaming and tech catalogue fit", status: "Met" },
-  { label: "Online selling for at least 2 years", status: "Unknown" },
-  { label: "Current turnover", status: "Unknown" },
-  { label: "Country-level transaction history", status: "Unknown" },
-  { label: "Integration capacity", status: "Unknown" },
-  { label: "Willingness to test a supplier", status: "Unknown" },
-];
+const generationError = "The AI report could not be generated. Try again or run the sample report.";
 
 export default function MerchantResearch() {
   const [name, setName] = useState(merchant.name);
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
-  const [showReport, setShowReport] = useState(false);
+  const [report, setReport] = useState<"sample" | GeneratedReport | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [aiError, setAiError] = useState("");
   const titleRef = useRef<HTMLHeadingElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const hasOpenedReport = useRef(false);
 
   useEffect(() => {
-    if (showReport) {
+    if (report) {
       hasOpenedReport.current = true;
       titleRef.current?.focus();
     } else if (hasOpenedReport.current) {
       nameRef.current?.focus();
     }
-  }, [showReport]);
+  }, [report]);
 
-  function runReport(event: FormEvent<HTMLFormElement>) {
+  async function runReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (generating) return;
+    setAiError("");
 
     if (name.toLowerCase().replace(/\s+/g, "") !== "jeuxvideodunet") {
       setError("Saved evidence is available only for Jeux Video Du Net.");
@@ -40,10 +36,29 @@ export default function MerchantResearch() {
       return;
     }
 
-    setShowReport(true);
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    if (!(submitter instanceof HTMLButtonElement) || submitter.value !== "ai") {
+      setReport("sample");
+      return;
+    }
+
+    setGenerating(true);
+    try {
+      const response = await fetch("/api/ai-report", { method: "POST" });
+      const result = await response.json() as { report?: GeneratedReport; error?: string };
+      if (!response.ok || !result.report) {
+        setAiError(result.error || generationError);
+        return;
+      }
+      setReport(result.report);
+    } catch {
+      setAiError(generationError);
+    } finally {
+      setGenerating(false);
+    }
   }
 
-  if (!showReport) {
+  if (!report) {
     return (
       <div className="research">
         <h1>Research a merchant</h1>
@@ -60,6 +75,7 @@ export default function MerchantResearch() {
               name="merchant"
               value={name}
               required
+              disabled={generating}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? "merchant-error" : undefined}
               onChange={(event) => {
@@ -80,14 +96,23 @@ export default function MerchantResearch() {
               type="url"
               placeholder="https://"
               value={url}
+              disabled={generating}
               onChange={(event) => setUrl(event.target.value)}
               aria-describedby="sample-note"
             />
           </div>
 
-          <button className="primary-button" type="submit">
-            Run sample report <span aria-hidden="true">→</span>
-          </button>
+          <div className="report-actions">
+            <button className="primary-button" type="submit" value="sample" disabled={generating}>
+              Run sample report <span aria-hidden="true">→</span>
+            </button>
+            <button className="secondary-button" type="submit" value="ai" disabled={generating}>
+              Generate AI report
+            </button>
+          </div>
+
+          {generating && <p className="sample-note" role="status">Generating AI report from saved evidence…</p>}
+          {aiError && <p className="field-error" role="alert">{aiError}</p>}
 
           <p className="sample-note" id="sample-note">
             Uses saved evidence for {merchant.name}. The optional URL stays in the form.
@@ -97,9 +122,11 @@ export default function MerchantResearch() {
     );
   }
 
+  const aiReport = report === "sample" ? null : report;
+
   return (
     <article className="report" aria-labelledby="merchant-title">
-      <button className="back-button" type="button" onClick={() => setShowReport(false)}>
+      <button className="back-button" type="button" onClick={() => setReport(null)}>
         <span aria-hidden="true">←</span> Back to merchant form
       </button>
 
@@ -109,20 +136,37 @@ export default function MerchantResearch() {
           <p className="intro">{merchant.legalName} · France</p>
         </div>
         <div className="report-meta">
-          <span className="pill sample-pill">Sample report</span>
-          <span>Saved evidence · <time dateTime={merchant.checked}>{merchant.checkedLabel}</time></span>
+          <span className="pill sample-pill">{aiReport ? "AI report · saved evidence" : "Sample report"}</span>
+          <span>{aiReport ? "Evidence checked · " : "Saved evidence · "}<time dateTime={merchant.checked}>{merchant.checkedLabel}</time></span>
         </div>
       </header>
 
       <section className="recommendation" aria-labelledby="recommendation">
         <div>
           <p className="section-label">Preliminary recommendation</p>
-          <h2 id="recommendation">Worth a discovery conversation</h2>
-          <p>
-            Saved console offers indicate a gaming and tech catalogue fit for a fictional
-            dropshipping offer. Confirm integration capacity and supplier interest in discovery.
-          </p>
-          <a href={marketplaceEvidence[0].sources[0].url}>Cdiscount console offer <span aria-hidden="true">↗</span></a>
+          <h2 id="recommendation">{aiReport?.recommendation ?? "Worth a discovery conversation"}</h2>
+          {aiReport ? (
+            <ul className="recommendation-findings">
+              {marketplaceEvidence.filter(({ id }) => aiReport.findingIds.includes(id)).map(({ id, name, finding, sources }) => (
+                <li key={id}>
+                  <p><strong>{name}.</strong> {finding}</p>
+                  <ul className="source-links">
+                    {sources.map(({ id, label, url }) => (
+                      <li key={id}><a href={url}>{label} <span aria-hidden="true">↗</span></a></li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <>
+              <p>
+                Saved console offers indicate a gaming and tech catalogue fit for a fictional
+                dropshipping offer. Confirm integration capacity and supplier interest in discovery.
+              </p>
+              <a href={marketplaceEvidence[0].sources[0].url}>Cdiscount console offer <span aria-hidden="true">↗</span></a>
+            </>
+          )}
         </div>
       </section>
 
@@ -200,7 +244,9 @@ export default function MerchantResearch() {
 
       <section className="surface next-action" aria-labelledby="next-action">
         <h2 id="next-action">Next sales action</h2>
-        <p className="discovery-question">Would JVO test a small range of gaming accessories on an existing channel?</p>
+        <p className="discovery-question">
+          {aiReport?.discoveryQuestion ?? "Would JVO test a small range of gaming accessories on an existing channel?"}
+        </p>
         <p className="small-note">Use this question in a human-reviewed discovery conversation.</p>
       </section>
     </article>

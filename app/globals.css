@@ -1,1 +1,406 @@
 @import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --canvas: #f3f6fa;
+  --surface: #ffffff;
+  --ink: #15253b;
+  --muted: #4b5c72;
+  --line: #dce4ef;
+  --accent: #214f91;
+  --accent-strong: #173a6d;
+  --accent-soft: #eaf2fe;
+  --radius: 16px;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+button,
+summary {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #3777c8;
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 720;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  letter-spacing: -0.05em;
+}
+
+h2 {
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+}
+
+a {
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+.shell {
+  width: min(100% - 2rem, 68rem);
+  margin-inline: auto;
+}
+
+.app-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 65px;
+  font-size: 1.1rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.brand-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  background: var(--accent-strong);
+  border-radius: 9px;
+  color: white;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.workspace {
+  padding-block: clamp(1.75rem, 5vw, 3.5rem) 4rem;
+}
+
+.research {
+  max-width: 35rem;
+  margin-inline: auto;
+}
+
+.intro {
+  margin-top: 0.55rem;
+  color: var(--muted);
+}
+
+.surface {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 2px 6px #15253b05;
+}
+
+.merchant-form {
+  display: grid;
+  gap: 1.2rem;
+  margin-top: 1.65rem;
+  padding: clamp(1.15rem, 4vw, 2rem);
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.field label {
+  font-weight: 670;
+}
+
+.optional {
+  color: var(--muted);
+  font-weight: 450;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #aebdd0;
+  border-radius: 8px;
+  background: #fcfdff;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.field input::placeholder {
+  color: var(--muted);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #9c333b;
+}
+
+.field-error {
+  color: #962d35;
+  font-size: 0.875rem;
+}
+
+.primary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  font-weight: 680;
+}
+
+.primary-button:hover {
+  background: var(--accent-strong);
+}
+
+.sample-note,
+.small-note {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.report {
+  display: grid;
+  gap: 1rem;
+}
+
+.back-button {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.back-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.report-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.9rem 1.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.report-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.pill {
+  display: inline-block;
+  flex: none;
+  padding: 0.15rem 0.6rem;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 690;
+  white-space: nowrap;
+}
+
+.sample-pill {
+  border: 1px solid #cadbf2;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.met-pill {
+  background: #e4f2eb;
+  color: #1d5e43;
+}
+
+.unknown-pill {
+  background: #edf1f6;
+  color: #44566c;
+}
+
+.recommendation {
+  padding: clamp(1.2rem, 4vw, 1.85rem);
+  border: 1px solid #d0e0f6;
+  border-inline-start: 4px solid #3263a8;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.section-label {
+  margin-bottom: 0.45rem;
+  color: var(--accent-strong);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.recommendation h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.recommendation h2 + p {
+  max-width: 68ch;
+  margin-top: 0.55rem;
+  color: #314764;
+}
+
+.recommendation a,
+.identity-rows + a {
+  display: inline-block;
+  margin-top: 0.7rem;
+  font-size: 0.875rem;
+}
+
+.report-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.report-card,
+.next-action {
+  min-width: 0;
+  padding: clamp(1.1rem, 3vw, 1.5rem);
+}
+
+.data-rows,
+.evidence-rows {
+  margin-top: 0.6rem;
+}
+
+.data-row,
+.evidence-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 35px;
+  padding-block: 0.35rem;
+  font-size: 0.875rem;
+}
+
+.identity-rows .data-row {
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+  row-gap: 0.1rem;
+}
+
+.identity-rows dd,
+.evidence-name {
+  font-weight: 650;
+}
+
+.evidence-countries {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.card-divider {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.small-note {
+  margin-top: 0.65rem;
+}
+
+.market-list,
+.source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
+  margin-top: 0.7rem;
+}
+
+.market-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f7faff;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.market-link:hover {
+  background: var(--accent-soft);
+  text-decoration: underline;
+}
+
+.sources summary {
+  padding: 0.9rem clamp(1.1rem, 3vw, 1.5rem);
+  color: var(--accent);
+  font-weight: 690;
+}
+
+.source-list {
+  padding-inline: clamp(1.1rem, 3vw, 1.5rem);
+  padding-bottom: 0.4rem;
+}
+
+.source-list > li {
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.source-list p {
+  margin-top: 0.4rem;
+  color: var(--muted);
+}
+
+.source-links {
+  font-size: 0.875rem;
+}
+
+.discovery-question {
+  margin-top: 0.55rem;
+  font-weight: 650;
+}
+
+@media (min-width: 48rem) {
+  .primary-button {
+    justify-self: start;
+  }
+
+  .report-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-meta {
+    margin-top: 0.5rem;
+  }
+}

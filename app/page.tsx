@@ -1,7 +1,17 @@
+import MerchantResearch from "./merchant-research";
+
 export default function Home() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-24">
-      <h1 className="text-4xl font-semibold tracking-tight">MarketPilot AI</h1>
-    </main>
+    <>
+      <header className="app-header">
+        <div className="shell brand">
+          <span className="brand-mark" aria-hidden="true">↗</span>
+          MarketPilot AI
+        </div>
+      </header>
+      <main className="shell workspace">
+        <MerchantResearch />
+      </main>
+    </>
   );
 }

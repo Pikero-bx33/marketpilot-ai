@@ -209,6 +209,7 @@ a:hover {
 .report {
   display: grid;
   gap: 1rem;
+  overflow-wrap: anywhere;
 }
 
 .back-button {
@@ -309,7 +310,6 @@ a:hover {
   margin-top: 0.2rem;
 }
 
-.recommendation h2 + p + a,
 .identity-rows + a {
   display: inline-block;
   margin-top: 0.7rem;
@@ -368,6 +368,50 @@ a:hover {
 
 .small-note {
   margin-top: 0.65rem;
+}
+
+.match-notice {
+  padding: clamp(1.1rem, 3vw, 1.5rem);
+  border-inline-start: 4px solid #3263a8;
+}
+
+.match-notice p {
+  margin-top: 0.4rem;
+  color: var(--muted);
+}
+
+.live-data-row {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 0.55rem;
+  font-size: 0.875rem;
+}
+
+.live-data-row + .live-data-row {
+  border-top: 1px solid var(--line);
+}
+
+.live-data-row dt {
+  font-weight: 650;
+}
+
+.live-data-row dd > .pill + p {
+  margin-top: 0.35rem;
+}
+
+.catalogue-matches {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.45rem;
+}
+
+.live-data-row .source-links,
+.live-findings .source-links {
+  margin-top: 0.35rem;
+}
+
+.live-findings {
+  padding-inline: 0;
 }
 
 .market-list,

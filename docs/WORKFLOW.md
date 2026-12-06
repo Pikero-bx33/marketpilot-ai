@@ -65,3 +65,40 @@ The locked OpenAI SDK requires Node.js 22 or later. [npm lockfile](../package-lo
 | Live Responses API | Passed in a user-verified run. A real OpenAI call generated “AI report · saved evidence” for Jeux Video Du Net, and unsupported fields stayed Unknown. |
 
 **Next decision and result** Sprint 1C is verified and Sprint 1 is complete. `OPENAI_API_KEY` can be set in the server environment or the Git-ignored `.env.local` file. Sprint 2 is next. [Roadmap](ROADMAP.md)
+
+## Sprint 2A — One merchant report from live web research
+
+**Goal** Use live web research to produce a report for a merchant outside the saved Jeux Video Du Net fixture.
+
+**Decision** Add **Research live** beside the two saved-evidence actions and reuse their report layout. The [live route](../app/api/live-report/route.ts) sends the merchant name and optional store URL to `gpt-5-mini` using the server-side Responses API with required `web_search` and Zod Structured Outputs. A completed search with returned sources is required. Each factual finding links to a URL from those sources. Unverified fields display Unknown, and an ambiguous or unverified merchant match is shown before the deferred recommendation. [OpenAI web search documentation](https://developers.openai.com/api/docs/guides/tools-web-search)
+
+**Tool and observation** Reinstalled dependencies from the lockfile after local reads stalled, then tested the production build.
+
+| Check | Observed result |
+| --- | --- |
+| `npm run lint` | Passed. |
+| `npm run build` | Passed, including TypeScript checks and both server API routes. |
+| Live route with mocked tool responses | Rejected invalid input and responses with no completed search or no sources. Omitted findings with missing or unreturned citations and a mislabeled French registration identifier. Treated unsupported selling duration as Unknown and withheld company and qualification claims for an ambiguous match. |
+| Saved modes | The keyless sample skipped the API, and the saved-evidence AI report passed against a mocked Responses API. |
+| Live Made4home flow at 375 × 812 | On 6 December 2026, Chrome rendered **Live research** with the research date after a real OpenAI web search for Made4home with its [Leroy Merlin seller profile](https://www.leroymerlin.fr/vendeurs/made4home.html). The report showed clickable evidence and kept selling duration, current turnover, country-level transactions, integration capacity, and supplier interest Unknown. The page fit without horizontal overflow. |
+| Manual citation check | The cited product page lists made4home as the seller and shipper of the Tectake sawhorse. The cited company record separately confirms MADE4HOME’s SIREN, 821 240 405. [Leroy Merlin product listing](https://www.leroymerlin.fr/produits/chevalet-de-sciage-en-acier-pliant-avec-une-capacite-de-charge-maximale-de-400-kg-tectake-88103079.html) · [Pappers company record](https://www.pappers.fr/entreprise/made4home-821240405) |
+
+**Next decision and result** Stop for review. A real ambiguous or name-only search remains unverified. URL validation checks source provenance, and the manual review covered the two cited findings above.
+
+### Sprint 2A catalogue qualification follow-up
+
+**Goal** Correct the catalogue scope and apply the same qualification criterion to sample, saved-evidence AI, and live reports.
+
+**Decision** Use the [shared dropshipping catalogue](../app/dropshipping-catalogue.ts) for all modes. It defines ten eligible categories, including garden and outdoor products, and accepts refurbished and second-hand products within eligible categories. **Met** requires a cited match and names each evidenced category. **Not met** requires evidence of a representative assortment with no overlap. **Unknown** covers insufficient evidence. The recommendation shows the remaining qualification gaps, including supplier interest and integration capacity when unresolved.
+
+**Tool and observation** Ran lint, the production build, and the browser and route checks below.
+
+| Check | Observed result |
+| --- | --- |
+| `npm run lint` and `npm run build` | Passed. |
+| Live Made4home rerun on 6 December 2026 | Chrome showed **Met** at 375 × 812 for **Furniture and décor**, **Garden and outdoor products**, and **DIY and tools**, with clickable product citations. The report recommended discovery and listed the remaining unknowns. |
+| Manual citation review | The awning page names made4home as seller. Made4home also answers product questions on the metal cabinet and garden chest pages. The garden chest was unavailable in the checked page, so it supports catalogue overlap while current stock remains unverified. [Awning](https://www.leroymerlin.fr/produits/tectake-store-a-pince-sans-percage-avec-manivelle-reglable-en-hauteur-200-x-180-cm-beige-90749048.html) · [Metal cabinet](https://www.leroymerlin.fr/produits/armoire-de-classement-en-metal-4-etageres-reglables-en-hauteur-noir-86756588.html) · [Garden chest](https://www.leroymerlin.fr/produits/coffre-de-jardin-en-aluminium-et-resine-tressee-volume-750-l-verins-a-gaz-revetement-amovible-nature-tectake-83983800.html) |
+| Jeux Video Du Net | The keyless sample and mocked saved-evidence AI report both displayed **Met** for **Video games**, with links to saved console offers. |
+| Insufficient evidence and verdict boundaries | A mocked merchant with a cited seller profile and insufficient assortment evidence displayed **Unknown** and **Gather more evidence first**. Unreturned citations also produced Unknown. A cited refurbished outdoor furniture offer produced Met, and a cited complete assortment outside the eligible categories produced Not met. |
+
+**Next decision and result** Stop for review. The live rerun covered Made4home. The insufficient-evidence and clear non-overlap cases were verified with mocked responses.

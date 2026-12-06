@@ -1,3 +1,5 @@
+import { assessCatalogueFit, dropshippingCatalogue } from "./dropshipping-catalogue";
+
 export const merchant = {
   name: "Jeux Video Du Net",
   legalName: "JVO",
@@ -117,9 +119,15 @@ export const marketplaceEvidence = [
   },
 ];
 
+export const savedCatalogueFit = assessCatalogueFit([{
+  category: "videoGames",
+  value: "Saved console offers, including PlayStation and Nintendo Switch listings, identify Jeux Video Du Net as the seller.",
+  sourceUrls: [marketplaceEvidence[0].sources[0].url, marketplaceEvidence[1].sources[0].url, pixmaniaSpain, pixmaniaItaly],
+}]);
+
 export const qualification = [
   { label: "Online selling", status: "Met" },
-  { label: "Gaming and tech catalogue fit", status: "Met" },
+  { label: dropshippingCatalogue.criterion, status: savedCatalogueFit.status },
   { label: "Online selling for at least 2 years", status: "Unknown" },
   { label: "Current turnover", status: "Unknown" },
   { label: "Country-level transaction history", status: "Unknown" },

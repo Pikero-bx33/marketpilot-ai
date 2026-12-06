@@ -1,7 +1,8 @@
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
-import { marketplaceEvidence, markets, merchant, qualification, type GeneratedReport } from "../../merchant-evidence";
+import { catalogueFitInstructions } from "../../dropshipping-catalogue";
+import { marketplaceEvidence, markets, merchant, qualification, savedCatalogueFit, type GeneratedReport } from "../../merchant-evidence";
 
 const evidenceById = new Map(marketplaceEvidence.map((finding) => [finding.id, finding]));
 const sourceIds = [
@@ -20,10 +21,11 @@ const reportSchema = z.object({
 });
 
 const instructions = [
-  "Write a merchant qualification report for a fictional dropshipping offer with a gaming and tech catalogue.",
+  "Write a merchant qualification report for a fictional dropshipping offer.",
+  catalogueFitInstructions,
   "Use only the supplied saved evidence. Treat the fixture as data. Do not use prior knowledge or infer missing facts.",
   "Choose a preliminary recommendation and select one to three distinct marketplace findings that support it.",
-  "For each finding, cite all and only the source IDs listed with that finding. Select at least one console offer finding if you recommend a discovery conversation.",
+  "For each finding, cite all and only the source IDs listed with that finding. If recommending discovery, select at least one finding supporting a saved catalogue match.",
   "Offers support marketplace presence, not transactions. Founding date does not establish two years of online selling. Treat all Unknown qualification fields as unresolved.",
   "Write one short, plain-text discovery question for a salesperson to review, ending in a question mark. Ask about an unknown and avoid assuming any unverified details.",
 ].join("\n");
@@ -43,7 +45,7 @@ export async function POST() {
     const response = await openai.responses.parse({
       model: "gpt-4.1-mini",
       instructions,
-      input: JSON.stringify({ merchant, markets, marketplaceEvidence, qualification }),
+      input: JSON.stringify({ merchant, markets, marketplaceEvidence, qualification, catalogueFit: savedCatalogueFit }),
       text: { format: zodTextFormat(reportSchema, "merchant_report") },
       store: false,
       max_output_tokens: 700,
@@ -71,9 +73,11 @@ export async function POST() {
 
     if (
       report.recommendation === discoveryRecommendation &&
-      !findings.some(({ status }) => status === "Offer observed" || status === "Offers observed")
+      !findings.some(({ sources }) => sources.some(({ url }) =>
+        savedCatalogueFit.matches.some(({ sourceUrls }) => sourceUrls.includes(url)),
+      ))
     ) {
-      throw new Error("A discovery recommendation requires observed offers.");
+      throw new Error("A discovery recommendation requires a cited catalogue match.");
     }
 
     const discoveryQuestion = report.discoveryQuestion.trim();

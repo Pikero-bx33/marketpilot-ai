@@ -102,3 +102,21 @@ The locked OpenAI SDK requires Node.js 22 or later. [npm lockfile](../package-lo
 | Insufficient evidence and verdict boundaries | A mocked merchant with a cited seller profile and insufficient assortment evidence displayed **Unknown** and **Gather more evidence first**. Unreturned citations also produced Unknown. A cited refurbished outdoor furniture offer produced Met, and a cited complete assortment outside the eligible categories produced Not met. |
 
 **Next decision and result** Stop for review. The live rerun covered Made4home. The insufficient-evidence and clear non-overlap cases were verified with mocked responses.
+
+## Sprint 3 — Save report and Saved reports
+
+**Goal** Save live reports and reopen their original results from MongoDB.
+
+**Decision** Save a validated [live report snapshot](../app/saved-report-store.ts) with its original research timestamp, citations, and Unknown fields. Saving the same snapshot again reuses its record. The Saved reports pages read MongoDB directly and render the original report with the existing layout. Storage uses the server-only `MONGODB_URI` from the environment and the `marketpilot_saved_reports` collection in the database selected by the URI. With no authentication, the pages and save endpoint are available only in local development. `npm run dev` binds to `127.0.0.1`. [MongoDB driver connection pooling](https://www.mongodb.com/docs/drivers/node/current/connect/connection-options/connection-pools/)
+
+**Tool and observation** Reinstalled dependencies from the lockfile after local reads stalled. Ran the build checks and verified storage against the configured MongoDB from Chrome at 375 × 812 on 7 December 2026.
+
+| Check | Observed result |
+| --- | --- |
+| Live Made4home save and list refresh | Generated one live report and saved it to MongoDB. After refreshing Saved reports, the report appeared once. Retrying the save returned the same record ID. |
+| Saved report reopen and refresh | Restarted development with the OpenAI key unset. The reopened report and its hard refresh preserved the original research timestamp, recommendation, 22 citation links, and exact rendered Unknown fields. The browser issued only the initial live research request. |
+| Save validation | Rejected an invalid timestamp, a non-web citation, and an inconsistent catalogue verdict with HTTP 400. A cross-origin save returned HTTP 403. |
+| Production restriction and research modes | The production build kept all three research actions. Both Saved reports pages and the save endpoint returned HTTP 404. The keyless sample and mocked saved-evidence AI report passed. |
+| `npm run lint` and `npm run build` | Passed. |
+
+**Next decision and result** Stop for review. The verified Made4home report remains in development storage.

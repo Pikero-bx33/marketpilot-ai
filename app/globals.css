@@ -71,6 +71,15 @@ a:hover {
   border-bottom: 1px solid var(--line);
 }
 
+.app-header-content,
+.report-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -79,6 +88,8 @@ a:hover {
   font-size: 1.1rem;
   font-weight: 750;
   letter-spacing: -0.025em;
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .brand-mark {
@@ -221,11 +232,51 @@ a:hover {
   color: var(--accent);
   font-size: 0.875rem;
   font-weight: 650;
+  text-decoration: none;
 }
 
 .back-button:hover {
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+.save-report-control {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+}
+
+.save-report-control p {
+  font-size: 0.875rem;
+}
+
+.saved-reports {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.saved-report-list {
+  margin-top: 1rem;
+  padding-inline: clamp(1.1rem, 3vw, 1.5rem);
+}
+
+.saved-report-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  padding-block: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.saved-report-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.saved-report-list time {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .report-header {

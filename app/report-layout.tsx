@@ -1,4 +1,11 @@
 import type { ReactNode, Ref } from "react";
+import Link from "next/link";
+
+const researchDateFormatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+
+export function formatResearchDate(timestamp: string) {
+  return researchDateFormatter.format(new Date(timestamp));
+}
 
 export function ReportCitations({ urls }: { urls: string[] }) {
   return (
@@ -27,8 +34,10 @@ type ReportLayoutProps = {
   date: string;
   dateLabel: string;
   formattedDate: string;
-  titleRef: Ref<HTMLHeadingElement>;
-  onBack: () => void;
+  titleRef?: Ref<HTMLHeadingElement>;
+  onBack?: () => void;
+  backHref?: string;
+  actions?: ReactNode;
   notice?: ReactNode;
   recommendation: ReactNode;
   leftCard: ReactNode;
@@ -38,14 +47,23 @@ type ReportLayoutProps = {
 };
 
 export default function ReportLayout({
-  title, subtitle, badge, date, dateLabel, formattedDate, titleRef, onBack,
+  title, subtitle, badge, date, dateLabel, formattedDate, titleRef, onBack, backHref, actions,
   notice, recommendation, leftCard, rightCard, sources, nextAction,
 }: ReportLayoutProps) {
   return (
     <article className="report" aria-labelledby="merchant-title">
-      <button className="back-button" type="button" onClick={onBack}>
-        <span aria-hidden="true">←</span> Back to merchant form
-      </button>
+      <div className="report-toolbar">
+        {backHref ? (
+          <Link className="back-button" href={backHref}>
+            <span aria-hidden="true">←</span> Back to saved reports
+          </Link>
+        ) : (
+          <button className="back-button" type="button" onClick={onBack}>
+            <span aria-hidden="true">←</span> Back to merchant form
+          </button>
+        )}
+        {actions}
+      </div>
 
       <header className="report-header">
         <div>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { merchant, type GeneratedReport } from "./merchant-evidence";
 import LiveMerchantReport from "./live-merchant-report";
+import SaveLiveReport from "./save-live-report";
 import SavedMerchantReport from "./saved-merchant-report";
 import type { LiveReport } from "./live-report";
 
@@ -148,7 +149,14 @@ export default function MerchantResearch() {
   }
 
   if (typeof report === "object" && "researchedAt" in report) {
-    return <LiveMerchantReport report={report} titleRef={titleRef} onBack={() => setReport(null)} />;
+    return (
+      <LiveMerchantReport
+        report={report}
+        titleRef={titleRef}
+        onBack={() => setReport(null)}
+        actions={process.env.NODE_ENV === "development" ? <SaveLiveReport report={report} /> : undefined}
+      />
+    );
   }
 
   return (

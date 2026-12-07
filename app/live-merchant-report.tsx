@@ -1,8 +1,8 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import CatalogueFitRow from "./catalogue-fit-row";
 import { dropshippingCatalogue, matchedCategoryNames } from "./dropshipping-catalogue";
 import type { CitedText, LiveReport } from "./live-report";
-import ReportLayout, { QualificationGaps, ReportCitations } from "./report-layout";
+import ReportLayout, { formatResearchDate, QualificationGaps, ReportCitations } from "./report-layout";
 
 const liveIdentityLabels = {
   legalName: "Legal entity",
@@ -38,11 +38,13 @@ function Findings({ entries }: { entries: CitedText[] }) {
 
 type LiveMerchantReportProps = {
   report: LiveReport;
-  titleRef: Ref<HTMLHeadingElement>;
-  onBack: () => void;
+  titleRef?: Ref<HTMLHeadingElement>;
+  onBack?: () => void;
+  backHref?: string;
+  actions?: ReactNode;
 };
 
-export default function LiveMerchantReport({ report, titleRef, onBack }: LiveMerchantReportProps) {
+export default function LiveMerchantReport({ report, titleRef, onBack, backHref, actions }: LiveMerchantReportProps) {
   const { identity, qualification, match, matchEvidence } = report;
   const { catalogueFit } = qualification;
   const matched = match === "Matched";
@@ -58,7 +60,6 @@ export default function LiveMerchantReport({ report, titleRef, onBack }: LiveMer
   const gaps = Object.entries(liveQualificationLabels).filter(([field]) =>
     field !== "catalogueFit" && !qualification[field as keyof typeof qualification],
   ).map(([, label]) => label);
-  const researchDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(report.researchedAt));
   const nextAction = catalogueFit.status === "Not met"
     ? "Revisit if the merchant expands into an eligible category."
     : worthDiscovery
@@ -71,9 +72,11 @@ export default function LiveMerchantReport({ report, titleRef, onBack }: LiveMer
       badge="Live research"
       date={report.researchedAt}
       dateLabel="Researched"
-      formattedDate={researchDate}
+      formattedDate={formatResearchDate(report.researchedAt)}
       titleRef={titleRef}
       onBack={onBack}
+      backHref={backHref}
+      actions={actions}
       notice={
         <section className="surface match-notice" aria-labelledby="merchant-match">
           <h2 id="merchant-match">

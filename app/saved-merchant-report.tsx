@@ -3,6 +3,7 @@ import CatalogueFitRow from "./catalogue-fit-row";
 import { dropshippingCatalogue, matchedCategoryNames } from "./dropshipping-catalogue";
 import { marketplaceEvidence, markets, merchant, qualification, savedCatalogueFit, type GeneratedReport } from "./merchant-evidence";
 import ReportLayout, { QualificationGaps } from "./report-layout";
+import RelevantContacts from "./relevant-contacts";
 
 type SavedMerchantReportProps = {
   aiReport: GeneratedReport | null;
@@ -21,6 +22,14 @@ export default function SavedMerchantReport({ aiReport, titleRef, onBack }: Save
       formattedDate={merchant.checkedLabel}
       titleRef={titleRef}
       onBack={onBack}
+      contacts={(
+        <RelevantContacts merchant={{
+          merchantName: merchant.name,
+          legalName: merchant.legalName,
+          identityEvidence: { value: `${merchant.legalName} · France · SIREN ${merchant.siren}`, sourceUrls: [merchant.registry] },
+          categories: savedCatalogueFit.matches.map(({ category }) => category),
+        }} />
+      )}
       recommendation={
         <div>
           <p className="section-label">Preliminary recommendation</p>

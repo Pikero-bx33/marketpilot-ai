@@ -44,11 +44,12 @@ type ReportLayoutProps = {
   rightCard: ReactNode;
   sources?: ReactNode;
   nextAction: ReactNode;
+  contacts?: ReactNode;
 };
 
 export default function ReportLayout({
   title, subtitle, badge, date, dateLabel, formattedDate, titleRef, onBack, backHref, actions,
-  notice, recommendation, leftCard, rightCard, sources, nextAction,
+  notice, recommendation, leftCard, rightCard, sources, nextAction, contacts,
 }: ReportLayoutProps) {
   return (
     <article className="report" aria-labelledby="merchant-title">
@@ -93,6 +94,7 @@ export default function ReportLayout({
         <h2 id="next-action">Next sales action</h2>
         {nextAction}
       </section>
+      {contacts}
     </article>
   );
 }

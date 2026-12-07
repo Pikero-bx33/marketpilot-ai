@@ -615,6 +615,25 @@ a:hover {
   margin-top: 0.65rem;
 }
 
+#relevant-contacts + button,
+.contact-results,
+.contact-detail {
+  margin-top: 0.75rem;
+}
+
+.contact-list > li {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.contact-detail {
+  font-size: 0.875rem;
+}
+
 .match-notice {
   padding: clamp(1.1rem, 3vw, 1.5rem);
   border-inline-start: 4px solid #3263a8;

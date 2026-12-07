@@ -197,3 +197,35 @@ Trader Games did not surface in the rerun. Jeux Video Du Net surfaced with an un
 | `npm run lint` and `npm run build` | Passed after the model, country picker, and navigation changes. |
 
 **Next decision and result** Sprint 4 is complete. Sprint 5 is next and will focus on finding decision-makers and drafting outreach for human review. [Roadmap](ROADMAP.md)
+
+## Sprint 5A — Find relevant contacts
+
+**Goal** Find up to three relevant people at a merchant with a verified identity and give the user evidence to review.
+
+**Decision** Add **Find relevant contacts** to matched live reports, reopened matched reports, and the verified Jeux Video Du Net fixture. The [contact research route](../app/api/contact-research/route.ts) uses the shared server-side web research and citation validation to reconfirm the merchant and look for relevant people. A separate public search corroborates each proposed current role and employer before display. The route ranks distinct candidates by relevance and evidence quality, using **Potential decision-maker** for a plausible decision remit and **Possible gateway** for someone who could route the inquiry. A gateway can appear on its own. Work email and phone require a returned source that explicitly publishes the detail for the named person. With no verified person, the report suggests a purchasing or category management contact. Research starts only on user action. LinkedIn integration is a later extension. [Roadmap](ROADMAP.md)
+
+**Tool and observation** A live Decathlon report with `gpt-6-luna` left identity unverified, so the contact action stayed hidden. A rerun with `gpt-5-mini` verified the merchant and showed the suggested-role fallback after contact research. Early Jeux Video Du Net runs exposed a registered trade name appended to the employer and a compound title that went beyond the cited excerpt. Manual review of a later live shortlist found JVO’s current president, one former executive, and a name from a neighboring company entry in a historical filing. This led to the separate current-employment check. [Current and former JVO officers](https://www.pappers.fr/entreprise/jvo-795240027)
+
+| Check | Observed result |
+| --- | --- |
+| Live Jeux Video Du Net contact research | `gpt-5-mini` surfaced David Morfu as president of JVO, a role confirmed independently in the current officers section. The separate verification search also identified the former executive as former. The final live run returned the suggested-role fallback because its merchant citation was a URL variant absent from the returned tool sources. A live named result through the final validation remains unverified. [JVO officers](https://www.pappers.fr/entreprise/jvo-795240027) |
+| Mocked browser and route checks | At 375px, a category coordinator appeared alone as a **Possible gateway**, with cited employer and role and a separately cited work email. The checks covered former and wrong-employer candidates, the company switchboard, the ambiguous-report gate, missing identity evidence, unreturned citations, evidence from both searches, the no-person fallback, ranking, deduplication, and the three-person cap. |
+| `npm run lint` and `npm run build` | Passed in a clean dependency copy. |
+
+**Next decision and result** Stop for review before committing. A named result passing every check in a live browser session and live verification of person-specific work contact details remain open.
+
+### Sprint 5A follow-up — Separate identity and employment evidence
+
+**Goal** Remove the redundant merchant-identity citation check while preserving verification of a person's current role and employer.
+
+**Observation** In the earlier JVO run, the initial contact discovery response (`merchant_contacts`) proposed a slugged Annuaire des Entreprises URL for `merchantMatch`. That exact URL was absent from the discovery tool's returned sources. The same discovery search did return David Morfu's Société.com manager profile as an employment lead. The route rejected the identity finding and returned the fallback before the separate employment verification search ran. The verified sample report already carried the registry URL keyed by JVO's SIREN. [Rejected registry URL](https://annuaire-entreprises.data.gouv.fr/entreprise/jvo-jeuxvideodunet-jvo-795240027) · [Returned employment lead](https://www.societe.com/manager/David.MORFU.0rzbgGnOtPt.html) · [Registry URL in the report](https://annuaire-entreprises.data.gouv.fr/entreprise/795240027)
+
+**Decision** Use the identity evidence in the completed merchant report to scope contact research. The route still requires a public URL returned by contact discovery or employment verification to support the person's current role at that employer. A report citation alone cannot establish employment. Missing or conflicting role evidence keeps the suggested-role fallback.
+
+| Check | Observed result |
+| --- | --- |
+| Live JVO rerun from the verified sample report | With `gpt-5-mini`, Chrome at 375px displayed one named contact, **David Morfu**, **Président · JVO**, as a **Potential decision-maker**. The Société.com citation opened directly from the report. Its *Dirigeants de JVO* section lists him as president. Chrome also opened the Pappers link, but its source text was unavailable in that browser run. [Société.com officers](https://www.societe.com/societe/jvo-795240027.html) · [Pappers officers](https://www.pappers.fr/entreprise/jvo-795240027) |
+| Mocked browser and route checks | A matched merchant with a registry citation absent from both contact searches still displayed a coordinator supported by contact sources. A role cited only to that same registry URL triggered **No person could be verified**, during both discovery and employment verification. The tests also preserved the fallback for mismatched employers and the gate for ambiguous merchant reports. |
+| `npm run lint` and `npm run build` | Passed in a clean dependency copy. |
+
+**Next decision and result** A named JVO contact and one openable role citation are verified in the live flow. Stop for review before committing.

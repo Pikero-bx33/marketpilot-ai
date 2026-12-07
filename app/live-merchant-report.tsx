@@ -3,6 +3,7 @@ import CatalogueFitRow from "./catalogue-fit-row";
 import { dropshippingCatalogue, matchedCategoryNames } from "./dropshipping-catalogue";
 import type { CitedText, LiveReport } from "./live-report";
 import ReportLayout, { formatResearchDate, QualificationGaps, ReportCitations } from "./report-layout";
+import RelevantContacts from "./relevant-contacts";
 
 const liveIdentityLabels = {
   legalName: "Legal entity",
@@ -77,6 +78,14 @@ export default function LiveMerchantReport({ report, titleRef, onBack, backHref,
       onBack={onBack}
       backHref={backHref}
       actions={actions}
+      contacts={matched && matchEvidence && (
+        <RelevantContacts merchant={{
+          merchantName: report.merchantName,
+          legalName: identity.legalName?.value ?? null,
+          identityEvidence: matchEvidence,
+          categories: catalogueFit.matches.map(({ category }) => category),
+        }} />
+      )}
       notice={
         <section className="surface match-notice" aria-labelledby="merchant-match">
           <h2 id="merchant-match">

@@ -79,12 +79,15 @@ export default function LiveMerchantReport({ report, titleRef, onBack, backHref,
       backHref={backHref}
       actions={actions}
       contacts={matched && matchEvidence && (
-        <RelevantContacts merchant={{
-          merchantName: report.merchantName,
-          legalName: identity.legalName?.value ?? null,
-          identityEvidence: matchEvidence,
-          categories: catalogueFit.matches.map(({ category }) => category),
-        }} />
+        <RelevantContacts
+          merchant={{
+            merchantName: report.merchantName,
+            legalName: identity.legalName?.value ?? null,
+            identityEvidence: matchEvidence,
+            categories: catalogueFit.matches.map(({ category }) => category),
+          }}
+          outreachFinding={catalogueFit.matches[0]}
+        />
       )}
       notice={
         <section className="surface match-notice" aria-labelledby="merchant-match">

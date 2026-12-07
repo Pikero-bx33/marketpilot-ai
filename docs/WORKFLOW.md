@@ -229,3 +229,177 @@ Trader Games did not surface in the rerun. Jeux Video Du Net surfaced with an un
 | `npm run lint` and `npm run build` | Passed in a clean dependency copy. |
 
 **Next decision and result** A named JVO contact and one openable role citation are verified in the live flow. Stop for review before committing.
+
+## Sprint 5B — Draft outreach for human review
+
+**Goal** Prepare an editable email and short LinkedIn message for a selected, verified contact on a merchant report.
+
+**Decision** [Draft outreach](../app/outreach-draft.tsx) fills an email subject, email body, and LinkedIn message locally using templates. Each draft uses one cited catalogue or report finding. When the report offers no suitable finding, the draft uses the cited role and employer. For a potential decision-maker, the next step is a short discovery call. For a possible gateway, the draft asks who evaluates dropshipping suppliers. Each field can be edited and copied separately. Edits stay in the current report view, and the user sends through their own channel.
+
+| Check | Observed result |
+| --- | --- |
+| Decision-maker and gateway drafts | With mocked verified contacts on the Jeux Video Du Net sample, both editors used the cited gaming evidence and addressed the selected person. The decision-maker drafts proposed a discovery call, and the gateway drafts asked for the relevant contact. A mocked live report with no supported assortment finding used the verified role and employer instead. |
+| Editing, clipboard, and layout | Chrome checked 375px and 1440px with no horizontal overflow. All three copy buttons copied the edited field values. Closing and reopening kept edits, each contact had its own draft, and blocked clipboard access showed manual-copy instructions. Drafting and copying issued no send or generation requests. |
+| `npm run lint` and `npm run build` | Passed in a clean dependency copy. |
+
+**Next decision and result** Stop for review before committing.
+
+### Sprint 5B follow-up — Cold email and LinkedIn copy
+
+**Decision** Keep the local templates and editing and copying flow. Open both drafts with one cited observation and propose a small test tied to the merchant's assortment. Email pairs outsourced inventory with a relevant approved benefit. LinkedIn keeps the stock-upfront benefit and one ask. The [current offer configuration](../app/outreach-copy.ts) leaves the historical product and country counts unset. A sender can optionally insert a validated Calendly event URL in decision-maker drafts.
+
+**Checks** Compared the old and revised output using the same evidence and fictional contacts. Chrome at 375px verified the displayed drafts, editing and clipboard copies, plus Calendly validation and replacement without losing edits. The word counts below include greetings and email sign-offs. Separate checks confirmed that configured offer figures appear only for the corresponding benefit. `npm run lint` and `npm run build` passed in a clean dependency copy.
+
+#### Made4home decision-maker
+
+The first line uses the previously checked awning listing. [Leroy Merlin awning listing](https://www.leroymerlin.fr/produits/tectake-store-a-pince-sans-percage-avec-une-capacite-de-charge-maximale-de-400-kg-tectake-88103079.html)
+
+**Before**
+
+Email subject — A conversation about dropshipping at Made4home?
+
+> Hi Alex Martin,
+>
+> A Tectake awning on Leroy Merlin names Made4home as the seller.
+>
+> I’m exploring a dropshipping offer for garden and outdoor products. Would you be open to a short discovery call to see if the offer could fit your assortment?
+>
+> Best,
+> [Your name]
+
+LinkedIn DM
+
+> Hi Alex Martin, I saw garden and outdoor products in Made4home’s assortment. I’m exploring a dropshipping offer for garden and outdoor products. Would you be open to a short discovery call to see if the offer could fit your assortment?
+
+**After**
+
+Email subject — A small garden furniture trial for Made4home
+
+Email body (91 words)
+
+> Hi Alex Martin,
+>
+> I noticed that a Tectake awning on Leroy Merlin names Made4home as the seller.
+>
+> One option would be to test a small range of complementary garden furniture alongside your existing assortment. We could hold the stock and ship orders directly to customers, so you could try the range without buying inventory upfront.
+>
+> A few listings would be enough to see how the products sit alongside the rest of your range before deciding whether to expand.
+>
+> Do you think this idea is worth a short discussion?
+>
+> Best,
+> [Your name]
+
+LinkedIn DM (40 words)
+
+> Hi Alex Martin, I noticed that a Tectake awning on Leroy Merlin names Made4home as the seller. One idea would be to test complementary garden furniture without buying stock upfront. Do you think this idea is worth a short discussion?
+
+#### Jeux Video Du Net gateway
+
+The opening uses the saved console-offer evidence. [Cdiscount console listing](https://www.cdiscount.com/jeux-pc-video-console/ps5/sony-ps5-digital-slim-chassis/f-1035001-aaclb13989.html)
+
+**Before**
+
+Email subject — Who handles dropshipping at Jeux Video Du Net?
+
+> Hi Camille Durand,
+>
+> Saved console offers, including PlayStation and Nintendo Switch listings, identify Jeux Video Du Net as the seller.
+>
+> I’m exploring a dropshipping offer for video games. Could you point me to the person who evaluates dropshipping suppliers?
+>
+> Best,
+> [Your name]
+
+LinkedIn DM
+
+> Hi Camille Durand, I saw video games in Jeux Video Du Net’s assortment. I’m exploring a dropshipping offer for video games. Could you point me to the person who evaluates dropshipping suppliers?
+
+**After**
+
+Email subject — A small gaming accessories trial for Jeux Video Du Net
+
+Email body (98 words)
+
+> Hi Camille Durand,
+>
+> I noticed that console offers, including PlayStation and Nintendo Switch listings, identify Jeux Video Du Net as the seller.
+>
+> One option would be to test a small range of complementary gaming accessories alongside your existing assortment. We could hold the stock and give you a wider catalogue to choose from, so you could try the range without buying inventory upfront.
+>
+> A few listings would be enough to see how the products sit alongside the rest of your range before deciding whether to expand.
+>
+> Who handles assortment or supplier partnerships on your team?
+>
+> Best,
+> [Your name]
+
+LinkedIn DM (44 words)
+
+> Hi Camille Durand, I noticed that console offers, including PlayStation and Nintendo Switch listings, identify Jeux Video Du Net as the seller. One idea would be to test complementary gaming accessories without buying stock upfront. Who handles assortment or supplier partnerships on your team?
+
+**Next decision and result** Stop for review before committing.
+
+### Sprint 5B follow-up — Make the offer concrete
+
+**Decision** Use the historical outreach example to show how the supplier's work supports a merchant-specific trial. The garden draft ties outdoor tables or seating to the awning listing and explains stock and customer delivery. The console draft suggests chargers or carry cases and explains how the merchant could choose products from the catalogue while the supplier manages inventory. The same practical benefits now appear in LinkedIn DMs. The offer configuration continues to control any figures.
+
+**Checks** Compared the revised drafts with the preceding examples using the same evidence and fictional contacts. Chrome at 375px verified the displayed drafts, editing, copy actions, and optional sender-supplied Calendly link. Offer counts appeared only when supplied in the test configuration. `npm run lint` and `npm run build` passed in a clean dependency copy.
+
+#### Made4home decision-maker
+
+The earlier draft proposed garden furniture generally. The updated draft shows how tables or seating could complement the cited awning and who would handle inventory and delivery. [Leroy Merlin awning listing](https://www.leroymerlin.fr/produits/tectake-store-a-pince-sans-percage-avec-une-capacite-de-charge-maximale-de-400-kg-tectake-88103079.html)
+
+Email subject — Garden furniture alongside Made4home’s awning listing
+
+Email body (84 words)
+
+> Hi Alex Martin,
+>
+> I saw Made4home listed as the seller of a Tectake awning on Leroy Merlin.
+>
+> A few outdoor tables or seating sets could go alongside the awning for shoppers looking to furnish the space underneath.
+>
+> With dropshipping, we’d hold the inventory and ship orders directly to customers. You could see which pieces draw orders before deciding whether to expand the selection, without paying for stock upfront or arranging delivery yourself.
+>
+> Would a short conversation about testing this be worthwhile?
+>
+> Best,
+> [Your name]
+
+LinkedIn DM (56 words)
+
+> Hi Alex Martin, I saw Made4home listed as the seller of a Tectake awning on Leroy Merlin. A few outdoor tables or seats could go alongside the awning. With dropshipping, we’d hold the stock and ship orders directly to customers, so there’s no stock to buy upfront. Would a short conversation about testing this be worthwhile?
+
+#### Jeux Video Du Net gateway
+
+The earlier draft proposed gaming accessories generally. The updated draft suggests chargers or carry cases for console shoppers and explains the catalogue and inventory arrangement. [Cdiscount console listing](https://www.cdiscount.com/jeux-pc-video-console/ps5/sony-ps5-digital-slim-chassis/f-1035001-aaclb13989.html)
+
+Email subject — Accessories for Jeux Video Du Net’s console listings
+
+Email body (93 words)
+
+> Hi Camille Durand,
+>
+> I came across PlayStation and Nintendo Switch listings naming Jeux Video Du Net as the seller.
+>
+> One idea would be to add a few controller chargers or carry cases alongside those console listings. That would give shoppers a way to pick up accessories when choosing a console.
+>
+> You could choose a small range from our catalogue for a dropshipping trial. We’d manage the inventory, so you could see what customers buy without placing a stock order upfront.
+>
+> Who looks after assortment or supplier partnerships on your team?
+>
+> Best,
+> [Your name]
+
+LinkedIn DM (55 words)
+
+> Hi Camille Durand, I came across PlayStation and Nintendo Switch listings naming Jeux Video Du Net as the seller. A few chargers or carry cases could complement those listings. With dropshipping, you could pick a few products from our catalogue while we hold the stock. Who looks after assortment or supplier partnerships on your team?
+
+**Next decision and result** Stop for review before committing.
+
+### Sprint 5B follow-up — Use the supplied script
+
+**Decision** Use the supplied script as the editable email, with its headline as the subject. Use a shorter version of the same script for LinkedIn. Substitute the contact's first name and the report's catalogue category. If the category is unknown, leave `[category]` for the sender to fill. The script's product and delivery figures are included as supplied. A Calendly URL is inserted only when the sender supplies one.
+
+**Checks** Chrome at 375px verified the script, first-name and category substitutions, the shorter LinkedIn draft, editing, copy actions, and optional Calendly insertion. A separate check covered the missing-category placeholder. `npm run lint` and `npm run build` passed in a clean dependency copy.

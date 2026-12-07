@@ -2,9 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ContactResearchInput, ContactResearchResult } from "./contact-research";
+import type { OutreachFinding } from "./outreach-copy";
+import OutreachDraft from "./outreach-draft";
 import { ReportCitations } from "./report-layout";
 
-export default function RelevantContacts({ merchant }: { merchant: ContactResearchInput }) {
+export default function RelevantContacts({ merchant, outreachFinding }: {
+  merchant: ContactResearchInput;
+  outreachFinding?: OutreachFinding;
+}) {
   const [result, setResult] = useState<ContactResearchResult | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -48,9 +53,9 @@ export default function RelevantContacts({ merchant }: { merchant: ContactResear
       {pending && <p className="small-note" role="status">Searching public sources for current roles…</p>}
       {error && <p className="field-error" role="alert">{error}</p>}
       {result && (
-        <div className="contact-results" aria-live="polite">
+        <div className="contact-results">
           {result.contacts.length ? (
-            <ol className="contact-list">
+            <ol className="contact-list" aria-label="Verified contacts">
               {result.contacts.map((contact) => (
                 <li key={contact.name}>
                   <h3>{contact.name}</h3>
@@ -70,11 +75,12 @@ export default function RelevantContacts({ merchant }: { merchant: ContactResear
                       <ReportCitations urls={contact.phone.sourceUrls} />
                     </div>
                   )}
+                  <OutreachDraft contact={contact} finding={outreachFinding} />
                 </li>
               ))}
             </ol>
           ) : (
-            <p>No person could be verified. Look for a <strong>{result.suggestedRole?.toLowerCase()}</strong>.</p>
+            <p role="status">No person could be verified. Look for a <strong>{result.suggestedRole?.toLowerCase()}</strong>.</p>
           )}
         </div>
       )}

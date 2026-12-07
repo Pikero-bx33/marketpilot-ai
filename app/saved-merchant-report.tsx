@@ -23,12 +23,15 @@ export default function SavedMerchantReport({ aiReport, titleRef, onBack }: Save
       titleRef={titleRef}
       onBack={onBack}
       contacts={(
-        <RelevantContacts merchant={{
-          merchantName: merchant.name,
-          legalName: merchant.legalName,
-          identityEvidence: { value: `${merchant.legalName} · France · SIREN ${merchant.siren}`, sourceUrls: [merchant.registry] },
-          categories: savedCatalogueFit.matches.map(({ category }) => category),
-        }} />
+        <RelevantContacts
+          merchant={{
+            merchantName: merchant.name,
+            legalName: merchant.legalName,
+            identityEvidence: { value: `${merchant.legalName} · France · SIREN ${merchant.siren}`, sourceUrls: [merchant.registry] },
+            categories: savedCatalogueFit.matches.map(({ category }) => category),
+          }}
+          outreachFinding={savedCatalogueFit.matches[0]}
+        />
       )}
       recommendation={
         <div>

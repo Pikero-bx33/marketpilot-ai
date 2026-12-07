@@ -247,7 +247,8 @@ a:hover {
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   min-height: 48px;
   padding: 0.55rem 0.75rem;
@@ -632,6 +633,51 @@ a:hover {
 
 .contact-detail {
   font-size: 0.875rem;
+}
+
+.outreach-draft {
+  width: 100%;
+  min-width: 0;
+  margin-top: 0.4rem;
+}
+
+.outreach-editor {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding: clamp(0.65rem, 3vw, 1rem);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--canvas);
+}
+
+.outreach-evidence {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.outreach-field-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.outreach-field-heading button {
+  font-size: 0.8125rem;
+}
+
+.outreach-editor textarea {
+  resize: vertical;
+}
+
+.outreach-calendar .field {
+  margin-top: 0.6rem;
+}
+
+.outreach-calendar button {
+  justify-self: start;
 }
 
 .match-notice {

@@ -1,5 +1,6 @@
+import { marketCountries } from "../market-countries";
 import TargetMarketResearch from "./target-market-research";
 
 export default function TargetMarketsPage() {
-  return <TargetMarketResearch />;
+  return <TargetMarketResearch countryOptions={marketCountries} />;
 }

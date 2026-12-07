@@ -1,14 +1,6 @@
-import { z } from "zod";
 import { assessCatalogueFit, catalogueFitInstructions, dropshippingCatalogue } from "../../dropshipping-catalogue";
-import { liveReportSchema, type CitedText, type LiveReport } from "../../live-report";
+import { liveReportSchema, merchantResearchInput, type CitedText, type LiveReport } from "../../live-report";
 import { researchWeb, sourceKey } from "../../web-research";
-
-const inputSchema = z.object({
-  name: z.string().trim().min(1).max(160),
-  url: z.string().trim().max(2048).pipe(
-    z.union([z.literal(""), z.url({ protocol: /^https?$/ })]),
-  ).optional(),
-});
 
 const instructions = [
   "Research one merchant for a fictional dropshipping offer.",
@@ -35,7 +27,7 @@ function hasMislabeledFrenchId(value: string) {
 }
 
 export async function POST(request: Request) {
-  const input = inputSchema.safeParse(await request.json().catch(() => null));
+  const input = merchantResearchInput.safeParse(await request.json().catch(() => null));
   if (!input.success || (input.data.url && !sourceKey(input.data.url))) {
     return Response.json({ error: "Enter a merchant name and, optionally, a valid HTTP or HTTPS store URL." }, { status: 400 });
   }

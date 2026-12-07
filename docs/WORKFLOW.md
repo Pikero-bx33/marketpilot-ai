@@ -138,3 +138,47 @@ The locked OpenAI SDK requires Node.js 22 or later. [npm lockfile](../package-lo
 | Sprint 2 regression | Mocked merchant research still requires completed web search sources, filters unsupported citations, and defers qualification for an ambiguous merchant match. |
 
 **Next decision and result** Stop for review. The live comparison and French sales citation were checked. The final exports and site-traffic exclusions were checked with mocked responses.
+
+## Sprint 4B — Find prospects
+
+**Goal** Find up to five evidence-backed merchants for a selected market and catalogue category, then hand the choice to the existing merchant research form.
+
+**Decision** Each country in the comparison can start a [prospect search](../app/api/prospects/route.ts). The server uses the shared web research and citation validation, checks the public store or seller profile, and requires support for both the assortment and service in the selected country. A normalized name and profile URL remove duplicate candidates. **Research merchant** passes the public merchant name and URL to the existing form. The user submits the form when ready.
+
+**Tool and observation** Early live searches yielded an empty list or mislabeled a marketplace product page as a store. The final search requires cited seller attribution and filters out product pages before presenting prospects.
+
+| Check | Observed result |
+| --- | --- |
+| `npm run lint` and `npm run build` | Passed. |
+| Live France and Garden and outdoor products | Chrome returned one qualifying merchant, Leroy Merlin, at 375px and 1440px. **Research merchant** prefilled its name and storefront URL. Refresh kept both fields, and the browser made no merchant research request. |
+| Manual citation check | The French garden furniture storefront lists tables and chairs sold by Leroy Merlin with delivery or store availability. [Leroy Merlin storefront](https://www.leroymerlin.fr/produits/bonnes-affaires/retour-au-jardin/tous-les-produits/notre-selection-salon-et-mobilier-de-jardin/) |
+| Mocked prospect search and handoff | Verified the five-result limit, normalized name and URL deduplication, rejection of unreturned citations, product pages and mismatched sellers, fewer or zero prospects with weak evidence, and errors for invalid input or a missing completed search. |
+| Merchant research regression | The existing mocked live research checks passed, including citation filtering and ambiguous-match handling. |
+| Market comparison hydration | Reproduced a country-label mismatch on direct load because Node and Chrome used different country-name data. The page now passes the server's ordered country options to the client. Direct loads, hard reloads, country selection, and the merchant handoff passed in Chrome against development and a clean production build, including a simulated browser with different labels and ordering. The workspace build hit duplicate folders in `node_modules/@types`. Lint and build passed in the clean copy. |
+
+**Next decision and result** Stop for review. The live test covered France and Garden and outdoor products. The five-result limit and zero-result behavior were checked with mocked responses.
+
+### Sprint 4B follow-up — Specialist shops and marketplace sellers
+
+**Decision** Run separate searches for specialist online shops and named third-party marketplace sellers with the existing `gpt-5-mini` model. Marketplace operators are sales channels for this shortlist. The route alternates candidates from the two searches and keeps up to five distinct merchants with cited seller, category and country-service evidence. It logs the candidates returned by each search, the shortlist, rejected entries and their reasons, and qualifying merchants beyond the five-result limit.
+
+**Review benchmarks** Jeux Video Du Net's Pixmania seller profile shows console listings and describes delivery in France. Trader Games' own shop describes its video game range and metropolitan France delivery. These names and URLs were used to review the results and were excluded from the model input and shortlist logic. [Jeux Video Du Net seller profile](https://www.pixmania.com/fr/fr/marchand/jeux-video-du-net.html) · [Trader Games shop and delivery information](https://www.tradergames.fr/fr/nous-contacter)
+
+**Tool and observation** The 7 December 2026 live France and Video games rerun returned eight candidate entries with `gpt-5-mini`, five from the specialist search and three from the marketplace search. The route initially returned Right Price Games and Gamecash. Manual review confirmed Right Price Games' online gaming catalogue and delivery in France. Gamecash's cited URL recruits franchisees, so the profile filter now excludes franchise recruitment pages. The reviewed shortlist contains one merchant. [Right Price Games storefront](https://rightpricegames.fr/) · [Gamecash franchise page](https://franchise.gamecash.eu/fr/)
+
+| Rejection in the reviewed live shortlist | Candidate entries |
+| --- | --- |
+| Cited public storefront was absent from returned web sources | Micromania-Zing, Easy Cash, Cash Converters |
+| Candidate link was a product listing or another page without a merchant profile | Just For Games, Jeux Video Du Net |
+| Link belonged to the marketplace operator and did not establish a named seller profile | MICROMANIA from the marketplace search |
+| Link was a franchise recruitment page | Gamecash |
+
+Trader Games did not surface in the rerun. Jeux Video Du Net surfaced with an unsuitable link. Its independently reviewed Pixmania profile did not enter the shortlist as a substitute.
+
+| Check | Observed result |
+| --- | --- |
+| Earlier live calibration | The first run proposed ten entries and shortlisted zero. Five were operator entries, two lacked a cited profile, two had unmatched profile names, and one lacked verified seller attribution. A higher-reasoning trial did not complete either search. The rerun used the existing low-reasoning setting. |
+| `npm run lint` and `npm run build` | Passed in a clean dependency copy. |
+| Mocked browser and route checks | Verified both search paths, a legitimate named marketplace seller, rejection of operators, comparison profiles, documents and the Gamecash franchise URL, the five-result cap, and fewer results with weak evidence. |
+
+**Next decision and result** Stop for review. The live rerun and manual citation review were followed by a mocked regression check for the final franchise-page exclusion.

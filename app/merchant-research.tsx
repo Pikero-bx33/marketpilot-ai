@@ -9,9 +9,12 @@ import type { LiveReport } from "./live-report";
 
 const generationError = "The AI report could not be generated. Try again or run the sample report.";
 
-export default function MerchantResearch() {
-  const [name, setName] = useState(merchant.name);
-  const [url, setUrl] = useState("");
+export default function MerchantResearch({
+  initialName = merchant.name,
+  initialUrl = "",
+}: { initialName?: string; initialUrl?: string }) {
+  const [name, setName] = useState(initialName);
+  const [url, setUrl] = useState(initialUrl);
   const [error, setError] = useState("");
   const [report, setReport] = useState<"sample" | GeneratedReport | LiveReport | null>(null);
   const [pendingAction, setPendingAction] = useState<"ai" | "live" | null>(null);

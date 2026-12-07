@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { dropshippingCatalogue, type CatalogueCategory, type CatalogueFit } from "./dropshipping-catalogue";
 
+export const merchantResearchInput = z.object({
+  name: z.string().trim().min(1).max(160),
+  url: z.string().trim().max(2048).pipe(
+    z.union([z.literal(""), z.url({ protocol: /^https?$/ })]),
+  ).optional(),
+});
+
 export const citedText = z.object({
   value: z.string(),
   sourceUrls: z.array(z.string()),

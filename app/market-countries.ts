@@ -1,4 +1,8 @@
-// ISO 3166-1 alpha-2 markets. Intl supplies the display names.
+import "server-only";
+
+export type MarketCountryOption = { code: string; label: string };
+
+// ISO 3166-1 alpha-2 markets. Resolve display names on the server for hydration.
 const countryCodes = `
 AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ
 BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
@@ -17,7 +21,7 @@ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW
 
 const regionNames = new Intl.DisplayNames("en", { type: "region" });
 
-export const marketCountries = countryCodes
+export const marketCountries: MarketCountryOption[] = countryCodes
   .map((code) => ({ code, label: regionNames.of(code) ?? code }))
   .sort((a, b) => a.label.localeCompare(b.label, "en"));
 

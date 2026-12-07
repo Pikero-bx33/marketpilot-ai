@@ -197,6 +197,51 @@ a:hover {
   margin-bottom: 0.5rem;
 }
 
+.market-card-heading,
+.prospect-list > li {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
+.market-card-heading {
+  align-items: center;
+}
+
+.market-card-heading button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.prospect-list {
+  margin-top: 0.5rem;
+}
+
+.prospect-list > li {
+  padding-block: 0.85rem;
+}
+
+.prospect-list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.prospect-list > li > div {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+.prospect-store {
+  display: inline-block;
+  margin-block: 0.35rem;
+  font-size: 0.875rem;
+}
+
+.prospect-list .secondary-button {
+  text-decoration: none;
+}
+
 .market-findings {
   display: grid;
   gap: 0.7rem;

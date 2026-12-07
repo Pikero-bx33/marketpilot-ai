@@ -3,9 +3,12 @@ import { dropshippingCatalogue, type CatalogueCategory } from "./dropshipping-ca
 import { citedText } from "./live-report";
 import { marketCountryNames } from "./market-countries";
 
+export const marketCategory = z.enum(Object.keys(dropshippingCatalogue.categories) as CatalogueCategory[]);
+export const marketCountry = z.string().refine((code) => marketCountryNames.has(code));
+
 export const marketSearchInput = z.object({
-  category: z.enum(Object.keys(dropshippingCatalogue.categories) as CatalogueCategory[]),
-  countries: z.array(z.string().refine((code) => marketCountryNames.has(code))).min(1).max(3)
+  category: marketCategory,
+  countries: z.array(marketCountry).min(1).max(3)
     .refine((codes) => new Set(codes).size === codes.length),
 });
 

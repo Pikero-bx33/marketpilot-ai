@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { dropshippingCatalogue, type CatalogueCategory, type CatalogueFit } from "./dropshipping-catalogue";
 
-const citedText = z.object({
+export const citedText = z.object({
   value: z.string(),
   sourceUrls: z.array(z.string()),
 });

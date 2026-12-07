@@ -1,0 +1,52 @@
+import { z } from "zod";
+import { dropshippingCatalogue, type CatalogueCategory } from "./dropshipping-catalogue";
+import { citedText } from "./live-report";
+import { marketCountryNames } from "./market-countries";
+
+export const marketSearchInput = z.object({
+  category: z.enum(Object.keys(dropshippingCatalogue.categories) as CatalogueCategory[]),
+  countries: z.array(z.string().refine((code) => marketCountryNames.has(code))).min(1).max(3)
+    .refine((codes) => new Set(codes).size === codes.length),
+});
+
+const demandSignal = citedText.extend({
+  measure: z.enum(["spending", "unitsSold", "reportedPurchases", "searchInterest", "purchaseIntent"]),
+  amount: z.string(),
+  period: z.string(),
+  scope: z.enum(["selectedCategory", "eligibleSubcategory", "broaderCategory"]),
+  sourceExcerpt: z.string(),
+});
+
+const channel = citedText.extend({
+  name: z.string(),
+  kind: z.enum(["sellerDirectory", "namedSellerOffers", "marketplaceListings", "retail"]),
+  sellers: z.array(citedText.extend({ attribution: z.string() })),
+});
+
+export const marketResearchSchema = z.object({
+  demandSignals: z.array(demandSignal),
+  channels: z.array(channel),
+  barriers: z.array(citedText),
+});
+
+type Market = z.infer<typeof marketResearchSchema>;
+
+export type TargetMarket = Market & {
+  code: string;
+  searched: boolean;
+  purchaseEvidence: boolean;
+};
+
+export type MarketRecommendation = {
+  code: string;
+  reason: string;
+  sourceUrls: string[];
+};
+
+export type MarketResearchReport = {
+  category: CatalogueCategory;
+  researchedAt: string;
+  markets: TargetMarket[];
+  recommendation: MarketRecommendation | null;
+  recommendationGap: string | null;
+};

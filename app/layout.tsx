@@ -16,7 +16,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="brand-mark" aria-hidden="true">↗</span>
               MarketPilot AI
             </Link>
-            {process.env.NODE_ENV === "development" && <Link href="/saved-reports">Saved reports</Link>}
+            <nav className="app-nav" aria-label="Main navigation">
+              <Link href="/target-markets">Find a target market</Link>
+              {process.env.NODE_ENV === "development" && <Link href="/saved-reports">Saved reports</Link>}
+            </nav>
           </div>
         </header>
         <main className="shell workspace">{children}</main>

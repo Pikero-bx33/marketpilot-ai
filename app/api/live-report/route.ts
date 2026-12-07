@@ -1,8 +1,7 @@
-import OpenAI from "openai";
-import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { assessCatalogueFit, catalogueFitInstructions, dropshippingCatalogue } from "../../dropshipping-catalogue";
 import { liveReportSchema, type CitedText, type LiveReport } from "../../live-report";
+import { researchWeb, sourceKey } from "../../web-research";
 
 const inputSchema = z.object({
   name: z.string().trim().min(1).max(160),
@@ -35,17 +34,6 @@ function hasMislabeledFrenchId(value: string) {
   });
 }
 
-function sourceKey(rawUrl: string) {
-  try {
-    const url = new URL(rawUrl);
-    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return null;
-    url.hash = "";
-    return url.href;
-  } catch {
-    return null;
-  }
-}
-
 export async function POST(request: Request) {
   const input = inputSchema.safeParse(await request.json().catch(() => null));
   if (!input.success || (input.data.url && !sourceKey(input.data.url))) {
@@ -58,46 +46,24 @@ export async function POST(request: Request) {
   }
 
   try {
-    const openai = new OpenAI({ apiKey, timeout: 55_000, maxRetries: 0 });
-    const response = await openai.responses.parse({
-      model: "gpt-5-mini",
-      reasoning: { effort: "low" },
+    const research = await researchWeb({
+      apiKey,
       instructions,
       input: JSON.stringify(input.data),
-      tools: [{ type: "web_search", search_context_size: "medium", user_location: { type: "approximate" } }],
-      tool_choice: "required",
-      include: ["web_search_call.action.sources"],
-      text: { format: zodTextFormat(liveReportSchema, "live_merchant_report") },
-      max_output_tokens: 3800,
-      store: false,
-    }, { signal: request.signal });
-
-    const sources = new Map<string, string>();
-    for (const item of response.output) {
-      if (item.type !== "web_search_call" || item.status !== "completed" || item.action.type !== "search") continue;
-      for (const source of item.action.sources ?? []) {
-        const key = sourceKey(source.url);
-        if (key) sources.set(key, source.url);
-      }
-    }
-
-    const parsed = response.output_parsed;
-    if (response.status !== "completed" || !parsed || sources.size === 0) {
+      schema: liveReportSchema,
+      formatName: "live_merchant_report",
+      maxOutputTokens: 3800,
+      timeout: 55_000,
+      signal: request.signal,
+    });
+    if (!research) {
       return Response.json({ error: "Live research did not return a completed report with web sources. Try again or refine the merchant details." }, { status: 502 });
     }
 
+    const { result: parsed, verify: verifyCitation } = research;
     function verify<T extends CitedText>(finding: T | null): T | null {
-      const value = finding?.value.trim();
-      if (!finding || !value || value.toLowerCase() === "unknown" || !finding.sourceUrls.length || hasMislabeledFrenchId(value)) return null;
-
-      const sourceUrls = new Set<string>();
-      for (const candidate of finding.sourceUrls) {
-        const key = sourceKey(candidate);
-        const source = key && sources.get(key);
-        if (!source) return null;
-        sourceUrls.add(source);
-      }
-      return { ...finding, value, sourceUrls: [...sourceUrls] };
+      const verified = verifyCitation(finding);
+      return verified && !hasMislabeledFrenchId(verified.value) ? verified : null;
     }
 
     type QualificationFinding = NonNullable<LiveReport["qualification"]["onlineSelling"]>;

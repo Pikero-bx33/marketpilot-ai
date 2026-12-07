@@ -120,3 +120,21 @@ The locked OpenAI SDK requires Node.js 22 or later. [npm lockfile](../package-lo
 | `npm run lint` and `npm run build` | Passed. |
 
 **Next decision and result** Stop for review. The verified Made4home report remains in development storage.
+
+## Sprint 4A — Find a target market
+
+**Goal** Compare up to three countries for one dropshipping category and recommend a starting market for merchant discovery when the evidence supports it.
+
+**Decision** The [target market form](../app/target-markets/page.tsx) uses the shared catalogue. The [market research route](../app/api/market-research/route.ts) searches each country separately with Sprint 2’s [web search and citation validation](../app/web-research.ts). It separates recent, category-specific purchase evidence from directional interest and marketplace seller activity. The recency check accepts observation periods ending in the current calendar year or the previous three. Each country shows cited channels and barriers along with evidence gaps. A seller directory or an offer with a named seller can support merchant discovery. The presence of purchase evidence can break a tie in seller access. Partial searches and unresolved ties leave the recommendation open. [OpenAI web search documentation](https://developers.openai.com/api/docs/guides/tools-web-search)
+
+**Tool and observation** Early live checks treated a market report as a seller directory, used a 2016 DIY statistic as current demand evidence, and confused a product brand with the seller. The revised route requires seller attribution supported by a page on the cited channel. Demand findings require dated source excerpts and checks for broader product scopes and modeled figures.
+
+| Check | Observed result |
+| --- | --- |
+| `npm run lint` and `npm run build` | Passed. |
+| Live Garden and outdoor products comparison on 7 December 2026 | Chrome completed research for France, Spain, and Italy at 375px and 1440px with no horizontal overflow. The run suggested France for the cited named seller offers and kept Italian demand Unknown. The run also exposed Spanish exports and retailer site visits as invalid demand signals, which the final filter now rejects. |
+| Manual citation review | The cited GfK/NIQ release confirms €3.1 billion in French gardening sales for its audited 2023 scope. The cited seller selection page for the France recommendation could not be opened independently during this review. [GfK/NIQ figures](https://nielseniq.com/global/fr/news-center/2024/bricolage-jardinage-france-2023-ventes-circuits-produits-conso/) |
+| Mocked weak and incomplete evidence | Generic listings and purchase intent left demand Unknown and produced **No clear first market**. The route rejected stale observations, a modeled estimate, a broader DIY total, exports, retailer site visits, and unreturned citations. Cited merchant attribution supported a priority. Tie handling, partial results, search failure, and the one-to-three-country input limits passed. |
+| Sprint 2 regression | Mocked merchant research still requires completed web search sources, filters unsupported citations, and defers qualification for an ambiguous merchant match. |
+
+**Next decision and result** Stop for review. The live comparison and French sales citation were checked. The final exports and site-traffic exclusions were checked with mocked responses.

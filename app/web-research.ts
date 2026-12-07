@@ -4,6 +4,7 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import type { z } from "zod";
 import type { CitedText } from "./live-report";
+import { getResearchModel } from "./research-model";
 
 export function sourceKey(rawUrl: string) {
   try {
@@ -30,7 +31,7 @@ type WebResearchOptions<Schema extends z.ZodType> = {
 export async function researchWeb<Schema extends z.ZodType>(options: WebResearchOptions<Schema>) {
   const openai = new OpenAI({ apiKey: options.apiKey, timeout: options.timeout, maxRetries: 0 });
   const response = await openai.responses.parse({
-    model: "gpt-5-mini",
+    model: getResearchModel(),
     reasoning: { effort: "low" },
     instructions: options.instructions,
     input: options.input,

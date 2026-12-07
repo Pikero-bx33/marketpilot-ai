@@ -11,6 +11,8 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). The home page is in `app/page.tsx`.
 
+Set `OPENAI_RESEARCH_MODEL` in `.env.local` to override the server-side model for live merchant research, target market comparison, prospect discovery, and AI reports from saved evidence. These flows default to `gpt-6-luna` when the variable is unset or blank. Restart the dev server after changing `.env.local`.
+
 ## Checks
 
 ```bash

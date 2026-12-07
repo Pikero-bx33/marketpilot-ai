@@ -182,3 +182,18 @@ Trader Games did not surface in the rerun. Jeux Video Du Net surfaced with an un
 | Mocked browser and route checks | Verified both search paths, a legitimate named marketplace seller, rejection of operators, comparison profiles, documents and the Gamecash franchise URL, the five-result cap, and fewer results with weak evidence. |
 
 **Next decision and result** Stop for review. The live rerun and manual citation review were followed by a mocked regression check for the final franchise-page exclusion.
+
+### Sprint 4 closeout — EU scope, research model, and navigation
+
+**Goal** Finish the target-market and prospect workflow for EU markets and make its entry points easy to find on desktop and mobile.
+
+**Decision** Limit the country picker and server validation to the 27 EU member states. Keep the comparison limit at three distinct countries and remove the visible “Countries (up to 3)” heading. Give **Research a merchant**, **Find a target market**, and **Saved reports** distinct button styles, with a compact menu on narrow screens. Saved reports remains local to development. Use the same server-side `OPENAI_RESEARCH_MODEL` override for live merchant research, market comparison, prospect discovery, and AI reports from saved evidence. The fallback is `gpt-6-luna` when the setting is unset or blank. [EU member states](https://european-union.europa.eu/principles-countries-history/facts-and-figures-european-union_en)
+
+| Check | Observed result |
+| --- | --- |
+| Country picker and API validation | At 375px, all three pickers offered the 27 EU member states and prevented duplicate selections. Market comparison and prospect discovery both returned HTTP 400 for non-EU countries. |
+| Navigation | Chrome verified the order of the three links, distinct desktop hover colors, and active states. The mobile menu supported touch and keyboard use, returned focus after Escape, and closed after navigation. There was no horizontal overflow at 320px or 375px. |
+| Model configuration | Mocked API requests verified the fallback and override for the shared web research and saved-evidence request paths. Live API acceptance of `gpt-6-luna` remains unverified. The live Sprint 4 results above used `gpt-5-mini`. |
+| `npm run lint` and `npm run build` | Passed after the model, country picker, and navigation changes. |
+
+**Next decision and result** Sprint 4 is complete. Sprint 5 is next and will focus on finding decision-makers and drafting outreach for human review. [Roadmap](ROADMAP.md)

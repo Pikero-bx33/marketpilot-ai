@@ -3,6 +3,7 @@ import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { catalogueFitInstructions } from "../../dropshipping-catalogue";
 import { marketplaceEvidence, markets, merchant, qualification, savedCatalogueFit, type GeneratedReport } from "../../merchant-evidence";
+import { getResearchModel } from "../../research-model";
 
 const evidenceById = new Map(marketplaceEvidence.map((finding) => [finding.id, finding]));
 const sourceIds = [
@@ -43,7 +44,7 @@ export async function POST() {
   try {
     const openai = new OpenAI({ apiKey, timeout: 25_000, maxRetries: 0 });
     const response = await openai.responses.parse({
-      model: "gpt-4.1-mini",
+      model: getResearchModel(),
       instructions,
       input: JSON.stringify({ merchant, markets, marketplaceEvidence, qualification, catalogueFit: savedCatalogueFit }),
       text: { format: zodTextFormat(reportSchema, "merchant_report") },

@@ -218,8 +218,7 @@ export default function TargetMarketResearch({ countryOptions }: { countryOption
           </select>
         </div>
 
-        <fieldset className="market-country-fields">
-          <legend>Countries <span className="optional">(up to 3)</span></legend>
+        <fieldset className="market-country-fields" aria-label="Countries">
           <div className="market-country-options">
             {countries.map((value, index) => (
               <div className="field" key={index}>

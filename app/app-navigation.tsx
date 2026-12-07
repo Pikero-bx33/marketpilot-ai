@@ -1,0 +1,55 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
+
+export default function AppNavigation({ showSavedReports }: { showSavedReports: boolean }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const links = [
+    { href: "/", label: "Research a merchant", color: "merchant" },
+    { href: "/target-markets", label: "Find a target market", color: "markets" },
+    ...(showSavedReports ? [{ href: "/saved-reports", label: "Saved reports", color: "saved" }] : []),
+  ];
+
+  return (
+    <div className="app-navigation" onKeyDown={(event) => {
+      if (event.key === "Escape" && open) {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    }}>
+      <Link href="/" className="brand" onNavigate={() => setOpen(false)}>
+        <span className="brand-mark" aria-hidden="true">↗</span>
+        MarketPilot AI
+      </Link>
+      <button
+        className="app-nav-toggle"
+        type="button"
+        ref={toggle}
+        aria-expanded={open}
+        aria-controls="app-nav"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="app-nav-toggle-icon" aria-hidden="true" />
+        Menu
+      </button>
+      <nav id="app-nav" className="app-nav" aria-label="Main navigation" data-open={open}>
+        {links.map(({ href, label, color }) => (
+          <Link
+            key={href}
+            href={href}
+            className="app-nav-link"
+            data-color={color}
+            aria-current={pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "location" : undefined}
+            onNavigate={() => setOpen(false)}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}

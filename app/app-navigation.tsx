@@ -11,6 +11,7 @@ export default function AppNavigation({ showSavedReports }: { showSavedReports: 
   const links = [
     { href: "/", label: "Research a merchant", color: "merchant" },
     { href: "/target-markets", label: "Find a target market", color: "markets" },
+    { href: "/demo", label: "Try the demo", color: "demo" },
     ...(showSavedReports ? [{ href: "/saved-reports", label: "Saved reports", color: "saved" }] : []),
   ];
 

@@ -462,7 +462,7 @@ LinkedIn DM (55 words)
 
 **Next decision and result** Stop for review before committing. Restoration is local to the browser tab and was tested without live API calls.
 
-## Sprint 6B follow-up — France video-game prospect attribution
+## Sprint 6B.3 follow-up — France video-game prospect attribution
 
 **Goal** Improve the France + Video games shortlist with the configured model while preserving public seller, product, France service, and citation checks.
 
@@ -485,3 +485,19 @@ The rerun shortlisted **Thome Media**, **HelloRetro**, and **X-Arcade**. **Pixel
 | Lint and build | Passed in the clean dependency copy. |
 
 **Next decision and result** Stop for review before committing. A draft generated from a newly verified live contact remains unverified in this run.
+
+## Sprint 6B.4 — Try the demo
+
+**Goal** Let visitors walk through market comparison, prospect discovery, merchant qualification, contact selection, and outreach without setting up credentials or a database.
+
+**Decision** Link to a static `/demo` route from the navigation and merchant form. Use France and Video games for the market step and reuse the saved Jeux Video Du Net merchant evidence for the shortlist and report. The saved listings show seller activity, so purchase demand stays **Unknown**. The walkthrough labels Camille Demo as a fictional JVO contact and reuses the editable outreach fields and copy buttons.
+
+| Check | Observed result |
+| --- | --- |
+| Chromium at 375px and 1440px | Completed all five steps from the **Try the demo** entry points. Verified the JVO identity and saved citation links, the fictional contact label, back navigation within the walkthrough, and restart. Both widths fit without horizontal overflow or browser errors. |
+| Outreach | Edited and copied the email subject, email body, and LinkedIn message. Clipboard contents matched the edits at both widths. |
+| No credentials or database | Ran the production build with no OpenAI API key or MongoDB URI. The browser recorded zero API or external requests while completing the walkthrough. |
+| Existing merchant handoff | With mocked research responses at both widths, browser Back and the app return action restored the original comparison and shortlist without another research request. |
+| Lint and build | Passed in the clean dependency copy. The build prerendered `/demo`. |
+
+**Next decision and result** Ready for review. The walkthrough uses saved data throughout. Live research and persistence are outside this check.

@@ -22,12 +22,13 @@ function calendlyLink(input: string) {
   return null;
 }
 
-export default function OutreachDraft({ contact, finding }: {
+export default function OutreachDraft({ contact, finding, defaultOpen = false }: {
   contact: RelevantContact;
   finding?: OutreachFinding;
+  defaultOpen?: boolean;
 }) {
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [status, setStatus] = useState("");
   const [calendarInput, setCalendarInput] = useState("");
   const [insertedCalendar, setInsertedCalendar] = useState("");

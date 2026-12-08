@@ -9,10 +9,12 @@ type SavedMerchantReportProps = {
   aiReport: GeneratedReport | null;
   titleRef: Ref<HTMLHeadingElement>;
   onBack: () => void;
+  backLabel?: string;
+  contacts?: ReactNode;
   actions?: ReactNode;
 };
 
-export default function SavedMerchantReport({ aiReport, titleRef, onBack, actions }: SavedMerchantReportProps) {
+export default function SavedMerchantReport({ aiReport, titleRef, onBack, backLabel, contacts, actions }: SavedMerchantReportProps) {
   return (
     <ReportLayout
       title={merchant.name}
@@ -23,8 +25,9 @@ export default function SavedMerchantReport({ aiReport, titleRef, onBack, action
       formattedDate={merchant.checkedLabel}
       titleRef={titleRef}
       onBack={onBack}
+      backLabel={backLabel}
       actions={actions}
-      contacts={(
+      contacts={contacts ?? (
         <RelevantContacts
           merchant={{
             merchantName: merchant.name,

@@ -9,10 +9,11 @@ export type ProspectSearch =
   | { country: string; status: "error"; message: string }
   | { country: string; status: "complete"; prospects: Prospect[] };
 
-export default function ProspectResults({ result, countryName, searchId }: {
+export default function ProspectResults({ result, countryName, searchId, onResearchMerchant }: {
   result: ProspectSearch;
   countryName: string;
-  searchId: string | null;
+  searchId?: string | null;
+  onResearchMerchant?: () => void;
 }) {
   const title = useRef<HTMLHeadingElement>(null);
 
@@ -38,13 +39,17 @@ export default function ProspectResults({ result, countryName, searchId }: {
                   <p>{reason}</p>
                   <ReportCitations urls={sourceUrls} />
                 </div>
-                <Link
-                  className="secondary-button"
-                  href={{ pathname: "/", query: { merchant: name, url: profileUrl, ...(searchId && { [marketSearchParam]: searchId }) } }}
-                  prefetch={false}
-                >
-                  Research merchant
-                </Link>
+                {onResearchMerchant ? (
+                  <button type="button" className="secondary-button" onClick={onResearchMerchant}>Research merchant</button>
+                ) : (
+                  <Link
+                    className="secondary-button"
+                    href={{ pathname: "/", query: { merchant: name, url: profileUrl, ...(searchId && { [marketSearchParam]: searchId }) } }}
+                    prefetch={false}
+                  >
+                    Research merchant
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

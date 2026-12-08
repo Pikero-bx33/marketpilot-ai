@@ -36,6 +36,7 @@ type ReportLayoutProps = {
   formattedDate: string;
   titleRef?: Ref<HTMLHeadingElement>;
   onBack?: () => void;
+  backLabel?: string;
   backHref?: string;
   actions?: ReactNode;
   notice?: ReactNode;
@@ -48,7 +49,7 @@ type ReportLayoutProps = {
 };
 
 export default function ReportLayout({
-  title, subtitle, badge, date, dateLabel, formattedDate, titleRef, onBack, backHref, actions,
+  title, subtitle, badge, date, dateLabel, formattedDate, titleRef, onBack, backLabel = "Back to merchant form", backHref, actions,
   notice, recommendation, leftCard, rightCard, sources, nextAction, contacts,
 }: ReportLayoutProps) {
   return (
@@ -60,7 +61,7 @@ export default function ReportLayout({
           </Link>
         ) : (
           <button className="back-button" type="button" onClick={onBack}>
-            <span aria-hidden="true">←</span> Back to merchant form
+            <span aria-hidden="true">←</span> {backLabel}
           </button>
         )}
         {actions}

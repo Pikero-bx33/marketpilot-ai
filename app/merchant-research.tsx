@@ -93,6 +93,7 @@ export default function MerchantResearch({
         <p className="intro">
           Review marketplace evidence and prepare your next sales conversation.
         </p>
+        {!marketReturnHref && <Link className="secondary-button demo-entry" href="/demo">Try the demo</Link>}
 
         <form className="surface merchant-form" onSubmit={runReport}>
           <div className="field">

@@ -12,7 +12,7 @@ export const merchant = {
   checkedLabel: "4 Dec 2026",
 };
 
-const pixmaniaFrance =
+export const pixmaniaFrance =
   "https://www.pixmania.com/fr/fr/marchand/jeux-video-du-net.html";
 const pixmaniaSpain =
   "https://www.pixmania.com/es/es/switch-oled-plus-pokemon-scarlet-consola-de-juegos-portatil-17-8-cm-7-64-gb-wifi-pantalla-tactil-negro-blanco-231698.html";

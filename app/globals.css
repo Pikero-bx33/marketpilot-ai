@@ -116,6 +116,12 @@ a:hover {
   --nav-border: #b6d8d1;
 }
 
+.app-nav-link[data-color="demo"] {
+  --nav-color: #784719;
+  --nav-tint: #fbf1e4;
+  --nav-border: #e6caaa;
+}
+
 .app-nav-link[data-color="saved"] {
   --nav-color: #584675;
   --nav-tint: #f1edf7;
@@ -141,7 +147,7 @@ a:hover {
   }
 }
 
-@media (max-width: 42rem) {
+@media (max-width: 49rem) {
   .app-navigation {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -571,6 +577,31 @@ a:hover {
 .next-action {
   min-width: 0;
   padding: clamp(1.1rem, 3vw, 1.5rem);
+}
+
+.demo-walkthrough {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid var(--accent);
+}
+
+.demo-banner .small-note {
+  margin: 0;
+}
+
+.demo-entry {
+  display: inline-flex;
+  margin-top: 0.75rem;
+  text-decoration: none;
 }
 
 .data-rows,

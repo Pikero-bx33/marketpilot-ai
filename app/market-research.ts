@@ -17,7 +17,6 @@ const demandSignal = citedText.extend({
   amount: z.string(),
   period: z.string(),
   scope: z.enum(["selectedCategory", "eligibleSubcategory", "broaderCategory"]),
-  sourceExcerpt: z.string(),
 });
 
 const channel = citedText.extend({

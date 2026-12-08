@@ -403,3 +403,46 @@ LinkedIn DM (55 words)
 **Decision** Use the supplied script as the editable email, with its headline as the subject. Use a shorter version of the same script for LinkedIn. Substitute the contact's first name and the report's catalogue category. If the category is unknown, leave `[category]` for the sender to fill. The script's product and delivery figures are included as supplied. A Calendly URL is inserted only when the sender supplies one.
 
 **Checks** Chrome at 375px verified the script, first-name and category substitutions, the shorter LinkedIn draft, editing, copy actions, and optional Calendly insertion. A separate check covered the missing-category placeholder. `npm run lint` and `npm run build` passed in a clean dependency copy.
+
+## Sprint 6A — Full journey test
+
+**Goal** On 8 December 2026, exercise the Video games funnel from a France, Spain, and Italy comparison through to an edited and copied draft. Check 375px and desktop, test weak evidence, and save and reopen one report through development MongoDB.
+
+**Decision** Test the current product at commit `1b7789f`. Start with the configured `gpt-6-luna` model, select France manually if the comparison has no clear recommendation, and retry with a test-process model override if discovery blocks the remaining steps. Keep model settings and app code unchanged.
+
+| Check | Observed result |
+| --- | --- |
+| Live comparison at 375px | `gpt-6-luna` completed searches for France, Spain, and Italy. Each displayed purchase evidence. The report made no recommendation because its channel evidence did not establish a seller directory or an identifiable merchant offer. France was selected manually. |
+| Manual demand citation review | The French result displayed €788.9M in 2025 console hardware sales. The cited SELL report shows €795M in its console section. The Italian report's €398M in console hardware and €152M in accessories agree with the cited IIDEA summary. [SELL, p. 18–19](https://www.sell.fr/sites/default/files/essentiel-jeu-video/ejv_avril_2026_final__0.pdf#page=10) · [IIDEA, PDF p. 6](https://iideassociation.com/wp-content/uploads/2026/05/IIDEA_Essential-Facts-About-Video-Games-in-Italy-in-2025.pdf#page=6) |
+| Configured-model prospect discovery | France returned zero of nine candidates. Five lacked seller attribution, three had a name or profile mismatch, and one lacked a profile URL in the returned sources. The shortlist supplied no merchant to hand off. |
+| Live retry with `gpt-5-mini` at 375px | The same three-country comparison recommended France. The specialist search shortlisted **X-Arcade** from five candidates. The marketplace search did not complete. The handoff prefilled **X-Arcade** and `https://x-arcade.fr/`, kept both values on refresh, and waited for explicit submission. |
+| X-Arcade qualification and contact | The report showed **Matched** and **Met** for Video games, with six distinct citation URLs and six visible Unknown fields. Its cited category page lists reconditioned retro consoles and states that X-Arcade ships within France. Independent company registration remained Unknown. Contact research received the same merchant name and identity evidence, returned no verified person, and suggested a purchasing or category management contact. [X-Arcade retro catalogue](https://x-arcade.fr/retrogaming/) |
+| Known JVO outreach | A separate live contact search from the JVO sample produced David Morfu, Président at JVO. The editor used `David` and `video games`. Edited email and LinkedIn text both reached the clipboard. At 375px, the pages exercised in this run fit without horizontal overflow or browser exceptions. [JVO company officers](https://www.pappers.fr/entreprise/jvo-795240027) |
+| MongoDB save and reopen | Saved the live X-Arcade report once. Reopened it from Saved reports and refreshed. The original timestamp, six distinct citation URLs, and six Unknown fields matched. Reopening issued no research POST. That development record remains saved. |
+| Desktop at 1440px | Replayed the recorded comparison, X-Arcade shortlist, merchant report, no-contact result, and live JVO contact response in Chrome. Verified merchant and URL prefill, contact name and category in both copied drafts, and reopening the same real MongoDB report. There was no horizontal overflow or browser exception. Browser Back from the merchant page lost both the comparison and shortlist. |
+| Missing evidence | A mocked server-side comparison supplied weak or unusable evidence. At 375px, all three countries showed **Unknown** for demand and the report showed **No clear first market**. The checks also rejected unreturned citations. |
+| Lint and build | Workspace lint passed. Workspace build hit eight duplicate folders in `node_modules/@types`. Lint and production build both passed with matching app and build configuration files in the clean dependency copy. |
+
+**Still unverified** One uninterrupted live path from the France shortlist to a verified contact and draft. The configured model returned an empty shortlist. The test override reached X-Arcade and returned the contact fallback. The successful JVO draft came from the separate sample path. The market review covered the French and Italian figures noted above.
+
+**Sprint 6B priorities**
+
+1. Validate the amount, unit, period, and category against the cited source passage before showing a demand figure. Suppress unsupported figures and cover the French SELL result with a regression check.
+2. Improve the France Video games shortlist and contact yield while retaining evidence checks. Make the empty result or incomplete search actionable by showing a retry or the evidence needed to continue.
+3. Keep the comparison and shortlist available when returning from merchant research, so the user can review another candidate without repeating the searches.
+
+**Next decision and result** Stop for review. Sprint 6A changed only this workflow log.
+
+## Sprint 6B.1 — Verify numeric market claims
+
+**Goal** Use numeric market claims only when their cited evidence supports the amount, unit, observation period, geography, and metric.
+
+**Decision** Read HTML, text, or PDF content from sources returned by web search. Match the exact numeric value and unit in the retrieved text and check the observation year before submitting the passage for a separate context review. That review checks the figure's geography, period, metric, and product scope using the retrieved text. Accepted PDF citations link to the page that supports the figure. Withheld claims cannot set purchase evidence or break a market-recommendation tie. If no purchase claim passes, the report shows **Unknown** for purchase evidence and keeps the separate cited channel findings.
+
+| Check | Observed result |
+| --- | --- |
+| Offline regression | `npm run test:market-demand` passed all four checks. The [SELL fixture](../tests/fixtures/sell-market-demand.json) admits the reported value and rejects the mismatched value against the same passage. The tests also cover the matching PDF page, wrong currency, wrong year, and a count placed next to a year. |
+| Live SELL source and reviewer | The source reader downloaded the cited publisher PDF and located the console-hardware figure on PDF page 10. The final targeted `gpt-6-luna` review accepted the supported claim on all fields and returned a page 10 citation. The mismatched figure had no eligible passage. An earlier review withheld the supported claim when the extracted excerpt lacked the local heading. The final reviewer receives that heading along with the surrounding rows. [SELL, PDF p. 10](https://www.sell.fr/sites/default/files/essentiel-jeu-video/ejv_avril_2026_final__0.pdf#page=10) |
+| Lint and build | Passed in the clean dependency copy. |
+
+**Next decision and result** Stop for review. The live check covered the cited SELL case. A fresh three-country browser comparison remains to be run. Sources with unavailable or unreadable text can leave numeric evidence Unknown.

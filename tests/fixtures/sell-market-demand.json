@@ -1,0 +1,14 @@
+{
+  "sourceUrl": "https://www.sell.fr/sites/default/files/essentiel-jeu-video/ejv_avril_2026_final__0.pdf#page=10",
+  "country": "France",
+  "metric": "Console hardware sales value",
+  "period": "2025",
+  "supportedAmount": "€795M",
+  "unsupportedAmount": "€788.9M",
+  "document": {
+    "context": "Bilan du marché français 2025",
+    "sections": [
+      { "page": 10, "text": "Marché global. Bilan 2025. Écosystème console. Répartition du chiffre d’affaires 2025. Accessoires 318 M€. Software 1439 M€. Hardware 795 M€." }
+    ]
+  }
+}

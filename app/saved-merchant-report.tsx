@@ -1,20 +1,25 @@
 import type { ReactNode, Ref } from "react";
 import CatalogueFitRow from "./catalogue-fit-row";
 import { dropshippingCatalogue, matchedCategoryNames } from "./dropshipping-catalogue";
-import { marketplaceEvidence, markets, merchant, qualification, savedCatalogueFit, type GeneratedReport } from "./merchant-evidence";
+import { savedMerchantEvidence, type GeneratedReport } from "./merchant-evidence";
 import ReportLayout, { QualificationGaps } from "./report-layout";
 import RelevantContacts from "./relevant-contacts";
 
 type SavedMerchantReportProps = {
   aiReport: GeneratedReport | null;
-  titleRef: Ref<HTMLHeadingElement>;
-  onBack: () => void;
+  titleRef?: Ref<HTMLHeadingElement>;
+  onBack?: () => void;
+  backHref?: string;
   backLabel?: string;
   contacts?: ReactNode;
   actions?: ReactNode;
+  evidence?: typeof savedMerchantEvidence;
 };
 
-export default function SavedMerchantReport({ aiReport, titleRef, onBack, backLabel, contacts, actions }: SavedMerchantReportProps) {
+export default function SavedMerchantReport({
+  aiReport, titleRef, onBack, backHref, backLabel, contacts, actions, evidence = savedMerchantEvidence,
+}: SavedMerchantReportProps) {
+  const { marketplaceEvidence, markets, merchant, qualification, savedCatalogueFit } = evidence;
   return (
     <ReportLayout
       title={merchant.name}
@@ -25,9 +30,10 @@ export default function SavedMerchantReport({ aiReport, titleRef, onBack, backLa
       formattedDate={merchant.checkedLabel}
       titleRef={titleRef}
       onBack={onBack}
+      backHref={backHref}
       backLabel={backLabel}
       actions={actions}
-      contacts={contacts ?? (
+      contacts={contacts === undefined ? (
         <RelevantContacts
           merchant={{
             merchantName: merchant.name,
@@ -37,11 +43,11 @@ export default function SavedMerchantReport({ aiReport, titleRef, onBack, backLa
           }}
           outreachFinding={savedCatalogueFit.matches[0]}
         />
-      )}
+      ) : contacts}
       recommendation={
         <div>
           <p className="section-label">Preliminary recommendation</p>
-          <h2 id="recommendation">{aiReport?.recommendation ?? "Worth a discovery conversation"}</h2>
+          <h2 id="recommendation">{aiReport?.recommendation ?? evidence.recommendation}</h2>
           <p>Saved console offers support catalogue overlap in {matchedCategoryNames(savedCatalogueFit)}.</p>
           <QualificationGaps gaps={qualification.filter(({ status }) => status === "Unknown").map(({ label }) => label)} />
           {aiReport && (
@@ -138,7 +144,7 @@ export default function SavedMerchantReport({ aiReport, titleRef, onBack, backLa
       nextAction={
         <>
           <p className="discovery-question">
-            {aiReport?.discoveryQuestion ?? "Would JVO test a small range of gaming accessories on an existing channel?"}
+            {aiReport?.discoveryQuestion ?? evidence.discoveryQuestion}
           </p>
           <p className="small-note">Use this question in a human-reviewed discovery conversation.</p>
         </>

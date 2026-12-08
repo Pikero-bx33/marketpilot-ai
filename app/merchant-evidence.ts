@@ -135,6 +135,16 @@ export const qualification = [
   { label: "Willingness to test a supplier", status: "Unknown" },
 ];
 
+export const savedMerchantEvidence = {
+  merchant,
+  markets,
+  marketplaceEvidence,
+  qualification,
+  savedCatalogueFit,
+  recommendation: "Worth a discovery conversation",
+  discoveryQuestion: "Would JVO test a small range of gaming accessories on an existing channel?",
+};
+
 export type GeneratedReport = {
   recommendation: string;
   findingIds: string[];

@@ -57,6 +57,7 @@ function isWebCitation(value: string) {
 }
 
 type SavedReport = { _id: string; report: LiveReport };
+export const savedReportIdSchema = z.string().regex(/^[a-f0-9]{64}$/);
 type SavedReportSummary = {
   _id: string;
   report: Pick<LiveReport, "merchantName" | "researchedAt">;
@@ -95,8 +96,12 @@ export async function listSavedReports() {
 }
 
 export async function findSavedReport(id: string) {
-  if (!/^[a-f0-9]{64}$/.test(id)) return null;
+  if (!savedReportIdSchema.safeParse(id).success) return null;
 
   const saved = await collection().findOne({ _id: id });
   return saved ? reportSnapshotSchema.parse(saved.report) : null;
+}
+
+export async function deleteSavedReport(id: string) {
+  await collection().deleteOne({ _id: id });
 }

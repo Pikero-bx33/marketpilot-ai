@@ -7,6 +7,7 @@ import SavedMerchantReport from "../saved-merchant-report";
 import CountryFindings from "../target-markets/country-findings";
 import ProspectResults from "../target-markets/prospect-results";
 import { demoContact, demoMarket, demoProspect } from "./demo-evidence";
+import SaveDemoReport from "./save-demo-report";
 
 const steps = ["Market comparison", "Shortlist", "Merchant report", "Contact", "Outreach"] as const;
 type Step = typeof steps[number];
@@ -54,6 +55,7 @@ export default function DemoWalkthrough() {
           titleRef={heading}
           onBack={() => setStep("Shortlist")}
           backLabel="Back to shortlist"
+          actions={<SaveDemoReport />}
           contacts={
             <section className="surface next-action" aria-labelledby="demo-report-contact">
               <h2 id="demo-report-contact">Sample contact</h2>

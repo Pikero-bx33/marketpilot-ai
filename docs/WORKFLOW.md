@@ -534,3 +534,23 @@ The rerun shortlisted **Thome Media**, **HelloRetro**, and **X-Arcade**. **Pixel
 | Lint and build | Passed with matching app files in the clean dependency copy. |
 
 **Next decision and result** Ready for review before deployment.
+
+## Pre-release — Saved demo reports in production
+
+**Goal** Let visitors save and reopen the merchant report from **Try the demo** in a production build, with no OpenAI or MongoDB credentials.
+
+**Decision** Show **Saved reports** in the production navigation. Save a snapshot of the demo report under a single browser-local key, then reopen that snapshot using the existing report layout. The list is labelled **Saved in this browser**. The development list still reads live reports from MongoDB on the local server.
+
+| Check | Observed result |
+| --- | --- |
+| Production build and start | Ran `npm run lint`, then `npm run build` and `npm run start` in the clean dependency copy. All passed. Build and start ran without OpenAI or MongoDB credentials. |
+| Production browser at 375px and 1440px | Opened **Saved reports** from the navigation, saved Jeux Video Du Net in the demo, refreshed, and reopened it from the list. Revisiting the demo showed the existing save, and the list contained one entry. Refreshing the reopened report preserved the evidence date, citations, recommendation, and Unknown fields. The browser made zero API or external requests. A fresh browser context had no saved report. |
+| Local development | Loaded the MongoDB list and reopened an existing live report with OpenAI disabled. Production returned HTTP 404 for the MongoDB save endpoint and live report detail route. |
+
+**Next decision and result** Ready for review. Verification used the local production server. Vercel remains unverified pending deployment.
+
+### Saved report deletion
+
+**Decision** Add a **Delete** action to each saved report row and detail view. The confirmation dialog names the merchant and focuses **Cancel** when opened. Confirming removes the browser snapshot or the selected MongoDB record. The MongoDB endpoint keeps the local-development and origin checks used for saving.
+
+**Checks** Chromium at 375px and 1440px in the local production build verified cancellation, deletion from the list and detail view, persistence after refresh, and saving again with zero browser API requests. Development checks used two temporary MongoDB reports to verify that cancel preserved the report and deleting one left the other available. Cross-origin requests and invalid IDs were rejected, and the MongoDB delete endpoint returned 404 in production. Lint and build passed.

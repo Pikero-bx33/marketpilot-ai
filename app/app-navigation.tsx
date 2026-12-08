@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 
-export default function AppNavigation({ showSavedReports }: { showSavedReports: boolean }) {
+export default function AppNavigation() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -12,7 +12,7 @@ export default function AppNavigation({ showSavedReports }: { showSavedReports: 
     { href: "/", label: "Research a merchant", color: "merchant" },
     { href: "/target-markets", label: "Find a target market", color: "markets" },
     { href: "/demo", label: "Try the demo", color: "demo" },
-    ...(showSavedReports ? [{ href: "/saved-reports", label: "Saved reports", color: "saved" }] : []),
+    { href: "/saved-reports", label: "Saved reports", color: "saved" },
   ];
 
   return (

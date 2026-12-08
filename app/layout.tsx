@@ -12,7 +12,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <header className="app-header">
           <div className="shell">
-            <AppNavigation showSavedReports={process.env.NODE_ENV === "development"} />
+            <AppNavigation />
           </div>
         </header>
         <main className="shell workspace">{children}</main>

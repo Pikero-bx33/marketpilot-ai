@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import LiveMerchantReport from "../../live-merchant-report";
 import { allowsSavedReports, findSavedReport, hasSavedReportStorage } from "../../saved-report-store";
+import DeleteSavedReport from "../delete-saved-report";
 
 export const dynamic = "force-dynamic";
 
@@ -26,5 +27,9 @@ export default async function SavedReportPage({ params }: PageProps<"/saved-repo
   }
   if (!result) notFound();
 
-  return <LiveMerchantReport report={result} backHref="/saved-reports" />;
+  return (
+    <LiveMerchantReport report={result} backHref="/saved-reports"
+      actions={<DeleteSavedReport name={result.merchantName} liveReportId={id} returnToList />}
+    />
+  );
 }

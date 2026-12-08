@@ -460,6 +460,10 @@ a:hover {
   margin-inline: auto;
 }
 
+.saved-reports > section {
+  margin-top: 1.25rem;
+}
+
 .saved-report-list {
   margin-top: 1rem;
   padding-inline: clamp(1.1rem, 3vw, 1.5rem);
@@ -482,6 +486,49 @@ a:hover {
 .saved-report-list time {
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+.saved-report-row-actions,
+.delete-report-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.delete-report-button {
+  color: #962d35;
+}
+
+.delete-report-button:hover {
+  background: #fae9ea;
+}
+
+.delete-report-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(27rem, calc(100% - 2rem));
+  margin: auto;
+  padding: 1.25rem;
+  color: var(--ink);
+}
+
+.delete-report-dialog::backdrop {
+  background: rgb(15 23 42 / 55%);
+}
+
+.delete-report-dialog p {
+  margin-top: 0.5rem;
+}
+
+.delete-report-actions {
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}
+
+.delete-report-confirm,
+.delete-report-confirm:hover:not(:disabled) {
+  background: #962d35;
 }
 
 .report-header {

@@ -461,3 +461,27 @@ LinkedIn DM (55 words)
 | Lint and build | Passed in the clean dependency copy. |
 
 **Next decision and result** Stop for review before committing. Restoration is local to the browser tab and was tested without live API calls.
+
+## Sprint 6B follow-up — France video-game prospect attribution
+
+**Goal** Improve the France + Video games shortlist with the configured model while preserving public seller, product, France service, and citation checks.
+
+**Observation** Both searches completed with `gpt-6-luna`. The baseline found eight candidates, four specialist shops and four named marketplace sellers. All eight hit the seller-identity check even though the submitted citation URLs were present in the search responses. The model added sentences after `Seller:` and the validator treated the whole sentence as the name. Three of those eight excerpts also lacked the seller's name and would still fail without a stronger excerpt.
+
+**Decision** Give the seller name its own structured field and continue requiring it to match the verified profile name, a quote naming the seller, and a URL returned by search. Reject and log the first unmet requirement per candidate, distinguishing seller identity, category fit, France service, and citation mismatch. Log marketplace-only candidates and duplicates separately.
+
+| Live run | Specialist candidates | Marketplace candidates | Shortlisted | Seller identity | Category fit | France service | Citation mismatch |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| Baseline | 4 | 4 | 0 | 8 | 0 | 0 | 0 |
+| Structured seller name | 3 | 1 | 3 | 1 | 0 | 0 | 0 |
+
+The rerun shortlisted **Thome Media**, **HelloRetro**, and **X-Arcade**. **Pixel 404** was rejected because the cited category-page heading did not identify the merchant. Fnac's Switch Lite page names Thome Media under other offers, and the seller profile lists France as a delivery zone. [Fnac Switch Lite offer](https://www.fnac.com/Console-portable-Nintendo-Switch-Lite-Gris/a13566306/w-4?oref=bfa78e67-704e-1b73-cafc-52789db7db98) · [Thome Media seller profile](https://www.fnac.com/Thome-Media/srefE740DA46-C7A3-5BB4-1345-DA5EDBE4F769)
+
+| Check | Observed result |
+| --- | --- |
+| Mocked route and browser regression | Accepted merchant names with matching cited excerpts in both search lanes. Rejected missing seller names in excerpts, missing category evidence, missing France service evidence, and citations absent from the returned sources. Also verified operator exclusion, deduplication, the five-result cap, empty results, and prefill without auto-submission. |
+| Live Thome Media handoff | Chrome replayed the recorded shortlist to prefill the exact merchant name and Fnac profile URL, then submitted live merchant and contact research with `gpt-6-luna`. The merchant report matched **THOME MEDIA** and returned **Met** for Video games, electronics, and toys. Contact research returned no verified person and displayed the purchasing or category management contact fallback. The Switch Lite offer and France service were independently checked above. The separate Wii listing cited by the merchant report could not be opened during this check. |
+| JVO named-contact draft | The separate live JVO contact request also returned the role fallback. Replaying the verified Sprint 6A JVO contact response let Chrome generate the email and LinkedIn drafts addressed to **David** with the **video games** category. The populated contact remained tied to JVO. [JVO company officers](https://www.pappers.fr/entreprise/jvo-795240027) |
+| Lint and build | Passed in the clean dependency copy. |
+
+**Next decision and result** Stop for review before committing. A draft generated from a newly verified live contact remains unverified in this run.

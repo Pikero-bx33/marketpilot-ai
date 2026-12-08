@@ -14,7 +14,7 @@ export const prospectResearchSchema = z.object({
     profileUrl: z.string(),
     profileTitle: z.string(),
     profileKind: z.enum(["storefront", "sellerProfile", "productPage", "other"]),
-    sellerEvidence: citedText.extend({ excerpt: z.string() }),
+    sellerEvidence: z.object({ sellerName: z.string(), excerpt: z.string(), sourceUrls: z.array(z.string()) }),
     categoryEvidence: citedText,
     marketEvidence: citedText,
   })),

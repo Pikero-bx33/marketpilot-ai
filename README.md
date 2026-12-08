@@ -11,17 +11,21 @@ npm ci
 npm run dev
 ```
 
-Open **Try the demo** for the public walkthrough, or choose **Research live** in the local app after configuring an API key. The demo uses France, Video games, and saved evidence for Jeux Video Du Net. It runs without an OpenAI API key or MongoDB. [Home](http://127.0.0.1:3000) · [Open the demo directly](http://127.0.0.1:3000/demo)
+Open the app and create an account or sign in. Choose **Try the demo** for the France and Video games walkthrough using saved evidence for Jeux Video Du Net. The demo uses MongoDB for accounts and sessions. **Research live** also needs an OpenAI API key. [Home](http://127.0.0.1:3000) · [Try the demo](http://127.0.0.1:3000/demo)
 
-### Optional local configuration
+### Local configuration
 
 Set these server-side variables in `.env.local` and restart the dev server after changes. Git ignores `.env.local`.
 
 | Variable | Purpose |
 | --- | --- |
-| `OPENAI_API_KEY` | Enables live research. |
-| `OPENAI_RESEARCH_MODEL` | Overrides `gpt-6-luna` for merchant research, market comparison, prospect discovery, and contact research. |
-| `MONGODB_URI` | Enables saving and reopening live reports on the local development server. |
+| `MONGODB_URI` | Required for accounts and sessions. Use a connection string with the application database name. |
+| `BETTER_AUTH_SECRET` | Required for signing session cookies. Generate a secret with `openssl rand -base64 32`. |
+| `BETTER_AUTH_URL` | Required app origin. Use `http://127.0.0.1:3000` for the default development server. |
+| `OPENAI_API_KEY` | Optional. Enables live research. |
+| `OPENAI_RESEARCH_MODEL` | Optional. Overrides `gpt-6-luna` for merchant research, market comparison, prospect discovery, and contact research. |
+
+Saved live reports are stored in MongoDB for the signed-in account. Saved demo reports stay in the current browser for that account. Legacy reports without an owner remain unavailable.
 
 ## Checks
 

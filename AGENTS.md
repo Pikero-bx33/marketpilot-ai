@@ -27,6 +27,12 @@ MarketPilot AI is a mobile-first sales acquisition app for the owner's portfolio
 - Mark missing, stale, or conflicting information as unknown when it cannot be verified. Keep assumptions explicit and leave unsupported personalization out of drafts.
 - Keep outreach under human control. Present drafts and their evidence for review. A person decides whether to edit or send each message. The app's funnel ends at the draft and review stage.
 
+## Accounts and access
+
+- Require authentication for the app, including **Try the demo**. Sign-in, sign-up, and Better Auth's authentication endpoints are public entry points.
+- Verify sessions on the server for private pages, API routes, and server actions. Client state and navigation visibility are only presentation controls.
+- Derive saved report ownership from the verified session. Scope lists, reads, and deletions to that account, and leave legacy reports without an owner unavailable.
+
 See [the workflow log](docs/WORKFLOW.md) for verified setup and technical decisions.
 
 <!-- BEGIN:nextjs-agent-rules -->

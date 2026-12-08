@@ -12,7 +12,7 @@ import SaveDemoReport from "./save-demo-report";
 const steps = ["Market comparison", "Shortlist", "Merchant report", "Contact", "Outreach"] as const;
 type Step = typeof steps[number];
 
-export default function DemoWalkthrough() {
+export default function DemoWalkthrough({ userId }: { userId: string }) {
   const [step, setStep] = useState<Step>("Market comparison");
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -55,7 +55,7 @@ export default function DemoWalkthrough() {
           titleRef={heading}
           onBack={() => setStep("Shortlist")}
           backLabel="Back to shortlist"
-          actions={<SaveDemoReport />}
+          actions={<SaveDemoReport userId={userId} />}
           contacts={
             <section className="surface next-action" aria-labelledby="demo-report-contact">
               <h2 id="demo-report-contact">Sample contact</h2>

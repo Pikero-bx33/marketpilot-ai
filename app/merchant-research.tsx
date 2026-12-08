@@ -122,7 +122,7 @@ export default function MerchantResearch({
       report={report}
       titleRef={titleRef}
       onBack={() => setReport(null)}
-      actions={<>{returnToMarket}{process.env.NODE_ENV === "development" && <SaveLiveReport report={report} />}</>}
+      actions={<>{returnToMarket}<SaveLiveReport report={report} /></>}
     />
   );
 }

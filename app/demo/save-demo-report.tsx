@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { saveDemoReport, useSavedDemoReport } from "./saved-demo-report";
 
-export default function SaveDemoReport() {
-  const { report } = useSavedDemoReport();
+export default function SaveDemoReport({ userId }: { userId: string }) {
+  const { report } = useSavedDemoReport(userId);
   const [failed, setFailed] = useState(false);
 
   function save() {
     try {
-      saveDemoReport();
+      saveDemoReport(userId);
       setFailed(false);
     } catch {
       setFailed(true);

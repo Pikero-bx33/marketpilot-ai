@@ -1,3 +1,4 @@
+import { apiSessionError } from "../../session";
 import { dropshippingCatalogue, type CatalogueCategory } from "../../dropshipping-catalogue";
 import { marketCountryNames } from "../../market-countries";
 import type { SourceDocument } from "../../market-demand";
@@ -142,6 +143,9 @@ async function researchCountry(
 }
 
 export async function POST(request: Request) {
+  const sessionError = await apiSessionError(request);
+  if (sessionError) return sessionError;
+
   const input = marketSearchInput.safeParse(await request.json().catch(() => null));
   if (!input.success) {
     return Response.json({ error: "Choose one catalogue category and one to three different countries." }, { status: 400 });

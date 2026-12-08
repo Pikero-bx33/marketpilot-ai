@@ -12,7 +12,7 @@ A dropshipping supplier needs to decide where to look for merchants, which merch
 
 ## Two-minute walkthrough
 
-Open **Try the demo** from the app navigation or merchant form. This repeatable walkthrough uses the saved Jeux Video Du Net evidence and a fictional contact. It requires no API key or MongoDB. [Local setup](../README.md#run-locally)
+Sign in and open **Try the demo** from the app navigation or merchant form. This repeatable walkthrough uses the saved Jeux Video Du Net evidence and a fictional contact. The account uses MongoDB, and the walkthrough runs without an OpenAI API key. [Local setup](../README.md#run-locally)
 
 | Time | What to show |
 | --- | --- |

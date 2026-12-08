@@ -5,7 +5,7 @@ import { z } from "zod";
 import { dropshippingCatalogue, type CatalogueCategory } from "../dropshipping-catalogue";
 import { savedMerchantEvidence } from "../merchant-evidence";
 
-const storageKey = "marketpilot:demo-report:v1";
+const storageKey = (userId: string) => `marketpilot:demo-report:v2:${userId}`;
 const changeEvent = "marketpilot:demo-report-changed";
 const unavailable = Symbol("Browser storage unavailable");
 const webUrl = z.url({ protocol: /^https?$/ });
@@ -43,9 +43,9 @@ const demoReportSchema = z.object({
   discoveryQuestion: z.string(),
 });
 
-function readStorage() {
+function readStorage(userId: string) {
   try {
-    return window.localStorage.getItem(storageKey);
+    return window.localStorage.getItem(storageKey(userId));
   } catch {
     return unavailable;
   }
@@ -69,8 +69,8 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export function useSavedDemoReport() {
-  const raw = useSyncExternalStore(subscribe, readStorage, () => undefined);
+export function useSavedDemoReport(userId: string) {
+  const raw = useSyncExternalStore(subscribe, () => readStorage(userId), () => undefined);
   return {
     loading: raw === undefined,
     unavailable: raw === unavailable,
@@ -78,14 +78,14 @@ export function useSavedDemoReport() {
   };
 }
 
-export function saveDemoReport() {
+export function saveDemoReport(userId: string) {
   const storage = window.localStorage;
-  if (parseReport(storage.getItem(storageKey))) return;
-  storage.setItem(storageKey, JSON.stringify(savedMerchantEvidence));
+  if (parseReport(storage.getItem(storageKey(userId)))) return;
+  storage.setItem(storageKey(userId), JSON.stringify(savedMerchantEvidence));
   window.dispatchEvent(new Event(changeEvent));
 }
 
-export function deleteDemoReport() {
-  window.localStorage.removeItem(storageKey);
+export function deleteDemoReport(userId: string) {
+  window.localStorage.removeItem(storageKey(userId));
   window.dispatchEvent(new Event(changeEvent));
 }

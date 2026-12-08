@@ -1,55 +1,46 @@
-import { allowsSavedReports, deleteSavedReport, hasSavedReportStorage, reportSnapshotSchema, savedReportIdSchema, saveReport } from "../../saved-report-store";
+import { deleteSavedReport, reportSnapshotSchema, savedReportIdSchema, saveReport } from "../../saved-report-store";
+import { verifySession } from "../../session";
 
-function localMutationError(request: Request) {
-  const host = request.headers.get("host");
-  if (!allowsSavedReports(host)) {
-    return Response.json({ error: "Saved reports are available in local development." }, { status: 404 });
-  }
+async function reportOwner(request: Request) {
+  const session = await verifySession(request.headers);
+  if (!session) return Response.json({ error: "Sign in to continue." }, { status: 401 });
 
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(`${new URL(request.url).protocol}//${host}`).origin) {
-    return Response.json({ error: "Manage saved reports from the local MarketPilot AI app." }, { status: 403 });
+  const baseURL = process.env.BETTER_AUTH_URL?.trim();
+  if (origin && (!baseURL || origin !== new URL(baseURL).origin)) {
+    return Response.json({ error: "Manage saved reports from the MarketPilot AI app." }, { status: 403 });
   }
+  return session.user.id;
 }
 
 export async function POST(request: Request) {
-  const error = localMutationError(request);
-  if (error) return error;
+  const userId = await reportOwner(request);
+  if (userId instanceof Response) return userId;
 
   const parsed = reportSnapshotSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json({ error: "This live report could not be validated for saving." }, { status: 400 });
   }
 
-  if (!hasSavedReportStorage()) {
-    return Response.json({ error: "Set MONGODB_URI on the development server to save reports." }, { status: 503 });
-  }
-
   try {
-    const id = await saveReport(parsed.data);
-    return Response.json({ id });
+    return Response.json({ id: await saveReport(userId, parsed.data) });
   } catch {
-    return Response.json({ error: "The report could not be saved to MongoDB. Try again." }, { status: 503 });
+    return Response.json({ error: "The report could not be saved. Try again." }, { status: 503 });
   }
 }
 
 export async function DELETE(request: Request) {
-  const error = localMutationError(request);
-  if (error) return error;
+  const userId = await reportOwner(request);
+  if (userId instanceof Response) return userId;
 
   const body = await request.json().catch(() => null);
   const id = savedReportIdSchema.safeParse(body?.id);
-  if (!id.success) {
-    return Response.json({ error: "The saved report ID is invalid." }, { status: 400 });
-  }
-  if (!hasSavedReportStorage()) {
-    return Response.json({ error: "Set MONGODB_URI on the development server to delete saved live reports." }, { status: 503 });
-  }
+  if (!id.success) return Response.json({ error: "The saved report ID is invalid." }, { status: 400 });
 
   try {
-    await deleteSavedReport(id.data);
-    return new Response(null, { status: 204 });
+    if (await deleteSavedReport(userId, id.data)) return new Response(null, { status: 204 });
+    return Response.json({ error: "Saved report unavailable." }, { status: 404 });
   } catch {
-    return Response.json({ error: "The report could not be deleted from MongoDB. Try again." }, { status: 503 });
+    return Response.json({ error: "The report could not be deleted. Try again." }, { status: 503 });
   }
 }

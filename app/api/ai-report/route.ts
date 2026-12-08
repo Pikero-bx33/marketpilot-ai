@@ -1,3 +1,4 @@
+import { apiSessionError } from "../../session";
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
@@ -31,7 +32,10 @@ const instructions = [
   "Write one short, plain-text discovery question for a salesperson to review, ending in a question mark. Ask about an unknown and avoid assuming any unverified details.",
 ].join("\n");
 
-export async function POST() {
+export async function POST(request: Request) {
+  const sessionError = await apiSessionError(request);
+  if (sessionError) return sessionError;
+
   const apiKey = process.env.OPENAI_API_KEY?.trim();
 
   if (!apiKey) {

@@ -554,3 +554,31 @@ The rerun shortlisted **Thome Media**, **HelloRetro**, and **X-Arcade**. **Pixel
 **Decision** Add a **Delete** action to each saved report row and detail view. The confirmation dialog names the merchant and focuses **Cancel** when opened. Confirming removes the browser snapshot or the selected MongoDB record. The MongoDB endpoint keeps the local-development and origin checks used for saving.
 
 **Checks** Chromium at 375px and 1440px in the local production build verified cancellation, deletion from the list and detail view, persistence after refresh, and saving again with zero browser API requests. Development checks used two temporary MongoDB reports to verify that cancel preserved the report and deleting one left the other available. Cross-origin requests and invalid IDs were rejected, and the MongoDB delete endpoint returned 404 in production. Lint and build passed.
+
+## Sprint 7A — Accounts
+
+**Goal** Require an account for the app and guided demo. Keep sign-in, sign-up, and Better Auth's endpoints public, and preserve legacy saved reports pending ownership in 7B.
+
+**Decision** Use Better Auth email and password with the MongoDB adapter and the existing server-side MongoDB connection. The signup endpoint validates required names and email, optional company and job function, and matching passwords. Password confirmation is discarded after validation. Private pages redirect without a valid server session, and private APIs return HTTP 401. New demo saves stay in the browser under the signed-in account. Legacy MongoDB records and browser saves are left intact and unavailable through the app. [Better Auth MongoDB adapter](https://better-auth.com/docs/adapters/mongo) · [Better Auth Next.js integration](https://better-auth.com/docs/integrations/next)
+
+| Check | Observed result |
+| --- | --- |
+| Signup and sign-in | Against the local production build and configured MongoDB, created temporary accounts with and without optional fields. Verified the stored profile and hashed password, and confirmed that password confirmation was absent from the stored records. A mismatched confirmation and a direct signup request missing required fields both failed before creating an account. |
+| Session and logout | Signup and sign-in opened the merchant form. Refreshing preserved the session. Sign-out returned to Sign in, and replaying the revoked session cookie against a private API returned HTTP 401. |
+| Local account check | The project owner confirmed signup, sign-in, logout, and session persistence with a test account. The local browser origin must match `BETTER_AUTH_URL`. The workspace uses `http://127.0.0.1:3000`. |
+| Password visibility | Chromium at 375px and 1440px verified that the password and confirmation eye buttons toggle independently, preserve the entered values, and work by pointer or keyboard. |
+| Direct access | Signed-out requests to the home, demo, target markets, and saved-report pages redirected to Sign in. All private API handlers returned HTTP 401, and Better Auth's session endpoint was publicly reachable. |
+| Saved data | Saved and reopened a new demo report with OpenAI disabled. A second account using the same browser could not see it. Signed-in requests to legacy MongoDB detail and mutation endpoints returned HTTP 404. The existing MongoDB record and legacy browser key were still present after the check. |
+| Lint and build | Passed with `npm run lint` and `npm run build`. |
+
+**Result** Accounts are complete. Vercel release checks, email verification, and password reset remain scheduled for 7D.
+
+## Sprint 7B — Private Saved Reports in MongoDB
+
+**Observation** After 7A, **Save report** was available only in the demo. The live-report form had no save action, and the old MongoDB routes rejected access while reports lacked ownership checks.
+
+**Decision** Restore **Save report** for live research. Store the validated snapshot with the verified Better Auth user ID in `marketpilot_saved_reports`. Scope listing, reopening, deduplication, and deletion to that owner. Leave ownerless legacy records intact and unavailable. Demo saves continue to use browser storage.
+
+**Checks** In the local production build, researched Jeux Video Du Net live, saved it from the merchant report, and confirmed the full snapshot and matching account ID in MongoDB. Refresh and reopen preserved the research date and made no new research request. Repeat saves kept one row. A second account could neither see, open, nor delete the first account's report. A supplied owner ID was ignored, and the same snapshot could be saved separately by the second account. Cancel preserved the report and confirmed deletion removed only the owner's selected row. Signed-out mutations returned HTTP 401 and the cross-origin delete returned HTTP 403. Lint and build passed. Temporary test records were cleaned up.
+
+**Result** Account-owned live reports are complete. Sprint 7C is next for signup tracking and private export.

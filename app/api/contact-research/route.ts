@@ -1,3 +1,4 @@
+import { apiSessionError } from "../../session";
 import { z } from "zod";
 import { contactResearchInput, contactSearchOutput, contactVerificationOutput, type ContactResearchResult, type RelevantContact } from "../../contact-research";
 import { dropshippingCatalogue } from "../../dropshipping-catalogue";
@@ -54,6 +55,9 @@ function publishedDetail(detail: (CitedText & { excerpt: string }) | null, name:
 }
 
 export async function POST(request: Request) {
+  const sessionError = await apiSessionError(request);
+  if (sessionError) return sessionError;
+
   const input = contactResearchInput.safeParse(await request.json().catch(() => null));
   if (!input.success || input.data.identityEvidence.sourceUrls.some((url) => !sourceKey(url))) {
     return Response.json({ error: "Contact research requires a merchant with cited identity evidence." }, { status: 400 });

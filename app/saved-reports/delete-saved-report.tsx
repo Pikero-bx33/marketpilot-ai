@@ -5,12 +5,11 @@ import { useId, useRef, useState } from "react";
 import { deleteDemoReport } from "../demo/saved-demo-report";
 
 export default function DeleteSavedReport({
-  name, liveReportId, returnToList = false,
+  name, userId, liveReportId, returnToList = false,
 }: {
   name: string;
-  liveReportId?: string;
   returnToList?: boolean;
-}) {
+} & ({ userId: string; liveReportId?: never } | { liveReportId: string; userId?: never })) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -24,24 +23,23 @@ export default function DeleteSavedReport({
     setError("");
 
     try {
-      if (liveReportId) {
+      if (liveReportId !== undefined) {
         const response = await fetch("/api/saved-reports", {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: liveReportId }),
         });
-        if (!response.ok) {
+        if (!response.ok && response.status !== 404) {
           const result = await response.json().catch(() => null) as { error?: string } | null;
           setError(result?.error || "The report could not be deleted. Try again.");
           return;
         }
       } else {
-        deleteDemoReport();
+        deleteDemoReport(userId);
       }
-
       dialog.current?.close();
       if (returnToList) router.replace("/saved-reports");
-      if (liveReportId) router.refresh();
+      if (liveReportId !== undefined) router.refresh();
     } catch {
       setError("The report could not be deleted. Try again.");
     } finally {
@@ -65,7 +63,7 @@ export default function DeleteSavedReport({
         onCancel={(event) => { if (deleting) event.preventDefault(); }}
       >
         <h2 id={titleId}>Delete saved report?</h2>
-        <p id={descriptionId}>Remove the saved report for <strong>{name}</strong>{liveReportId ? "." : " from this browser?"}</p>
+        <p id={descriptionId}>Remove the saved report for <strong>{name}</strong> {liveReportId ? "from your account?" : "from this browser?"}</p>
         {error && <p className="field-error" role="alert">{error}</p>}
         <div className="delete-report-actions">
           <button className="secondary-button" type="button" disabled={deleting} onClick={() => dialog.current?.close()}>

@@ -4,16 +4,31 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 
-export default function AppNavigation() {
+export default function AppNavigation({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const [logoutPending, setLogoutPending] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
   const links = [
     { href: "/", label: "Research a merchant", color: "merchant" },
     { href: "/target-markets", label: "Find a target market", color: "markets" },
     { href: "/demo", label: "Try the demo", color: "demo" },
     { href: "/saved-reports", label: "Saved reports", color: "saved" },
   ];
+
+  async function logout() {
+    setLogoutPending(true);
+    setLogoutError(false);
+    try {
+      const response = await fetch("/api/auth/sign-out", { method: "POST" });
+      if (!response.ok) throw new Error("Sign-out failed");
+      window.location.replace("/sign-in");
+    } catch {
+      setLogoutError(true);
+      setLogoutPending(false);
+    }
+  }
 
   return (
     <div className="app-navigation" onKeyDown={(event) => {
@@ -28,7 +43,7 @@ export default function AppNavigation() {
         <span className="brand-mark" aria-hidden="true">↗</span>
         MarketPilot AI
       </a>
-      <button
+      {signedIn && <button
         className="app-nav-toggle"
         type="button"
         ref={toggle}
@@ -38,8 +53,8 @@ export default function AppNavigation() {
       >
         <span className="app-nav-toggle-icon" aria-hidden="true" />
         Menu
-      </button>
-      <nav id="app-nav" className="app-nav" aria-label="Main navigation" data-open={open}>
+      </button>}
+      {signedIn && <nav id="app-nav" className="app-nav" aria-label="Main navigation" data-open={open}>
         {links.map(({ href, label, color }) => (
           <Link
             key={href}
@@ -52,7 +67,11 @@ export default function AppNavigation() {
             {label}
           </Link>
         ))}
-      </nav>
+        <button className="app-nav-link logout-button" type="button" disabled={logoutPending} onClick={logout}>
+          {logoutPending ? "Signing out…" : "Sign out"}
+        </button>
+        {logoutError && <p className="field-error" role="alert">Sign-out failed. Try again.</p>}
+      </nav>}
     </div>
   );
 }

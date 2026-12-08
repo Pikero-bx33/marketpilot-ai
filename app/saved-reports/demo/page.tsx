@@ -1,29 +1,7 @@
-"use client";
+import { requireSession } from "../../session";
+import SavedDemoReportView from "./saved-demo-report-view";
 
-import Link from "next/link";
-import { useSavedDemoReport } from "../../demo/saved-demo-report";
-import SavedMerchantReport from "../../saved-merchant-report";
-import DeleteSavedReport from "../delete-saved-report";
-
-export default function SavedDemoReportPage() {
-  const { report, loading, unavailable } = useSavedDemoReport();
-  if (report) {
-    return (
-      <SavedMerchantReport aiReport={null} evidence={report} backHref="/saved-reports" contacts={null}
-        actions={<DeleteSavedReport name={report.merchant.name} returnToList />}
-      />
-    );
-  }
-
-  return (
-    <section className="saved-reports">
-      <h1>Saved demo report</h1>
-      <p className="intro">
-        {loading ? "Loading saved report…" : unavailable
-          ? "This browser’s saved report is unavailable."
-          : "Save the report in Try the demo to open it here."}
-      </p>
-      <Link href="/saved-reports">Back to saved reports</Link>
-    </section>
-  );
+export default async function SavedDemoReportPage() {
+  const session = await requireSession();
+  return <SavedDemoReportView userId={session.user.id} />;
 }

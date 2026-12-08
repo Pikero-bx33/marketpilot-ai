@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useSavedDemoReport } from "../demo/saved-demo-report";
 import DeleteSavedReport from "./delete-saved-report";
 
-export default function BrowserSavedReports() {
-  const { report, loading, unavailable } = useSavedDemoReport();
+export default function BrowserSavedReports({ userId }: { userId: string }) {
+  const { report, loading, unavailable } = useSavedDemoReport(userId);
 
   return (
     <section aria-labelledby="browser-saved-reports">
@@ -18,7 +18,7 @@ export default function BrowserSavedReports() {
             <Link href="/saved-reports/demo">{report.merchant.name}</Link>
             <div className="saved-report-row-actions">
               <time dateTime={report.merchant.checked}>{report.merchant.checkedLabel}</time>
-              <DeleteSavedReport name={report.merchant.name} />
+              <DeleteSavedReport name={report.merchant.name} userId={userId} />
             </div>
           </li>
         </ul>

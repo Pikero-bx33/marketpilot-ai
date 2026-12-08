@@ -1,3 +1,4 @@
+import { apiSessionError } from "../../session";
 import { dropshippingCatalogue, type CatalogueCategory } from "../../dropshipping-catalogue";
 import { merchantResearchInput, type CitedText } from "../../live-report";
 import { marketCountryNames } from "../../market-countries";
@@ -150,6 +151,9 @@ function checkCandidate(candidate: ProspectCandidate, verify: Verify, country: s
 }
 
 export async function POST(request: Request) {
+  const sessionError = await apiSessionError(request);
+  if (sessionError) return sessionError;
+
   const input = prospectInput.safeParse(await request.json().catch(() => null));
   if (!input.success) {
     return Response.json({ error: "Choose a catalogue category and a country from the market comparison." }, { status: 400 });

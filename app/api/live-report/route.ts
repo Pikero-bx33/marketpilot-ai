@@ -1,3 +1,4 @@
+import { apiSessionError } from "../../session";
 import { assessCatalogueFit, catalogueFitInstructions, dropshippingCatalogue } from "../../dropshipping-catalogue";
 import { liveReportSchema, merchantResearchInput, type CitedText, type LiveReport } from "../../live-report";
 import { fillFrenchRegistryGaps } from "../../french-company-register";
@@ -29,6 +30,9 @@ function hasMislabeledFrenchId(value: string) {
 }
 
 export async function POST(request: Request) {
+  const sessionError = await apiSessionError(request);
+  if (sessionError) return sessionError;
+
   const input = merchantResearchInput.safeParse(await request.json().catch(() => null));
   if (!input.success || (input.data.url && !sourceKey(input.data.url))) {
     return Response.json({ error: "Enter a merchant name and, optionally, a valid HTTP or HTTPS store URL." }, { status: 400 });

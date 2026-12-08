@@ -1,10 +1,11 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { MongoClient } from "mongodb";
+import { MongoServerError } from "mongodb";
 import { z } from "zod";
 import { assessCatalogueFit } from "./dropshipping-catalogue";
 import { liveReportSchema, type LiveReport } from "./live-report";
+import { getMongoClient } from "./mongodb";
 
 const qualification = liveReportSchema.shape.qualification;
 const catalogueFit = qualification.shape.catalogueFit.extend({
@@ -56,52 +57,46 @@ function isWebCitation(value: string) {
   }
 }
 
-type SavedReport = { _id: string; report: LiveReport };
+type SavedReport = { _id: string; userId: string; report: LiveReport };
 export const savedReportIdSchema = z.string().regex(/^[a-f0-9]{64}$/);
 type SavedReportSummary = {
   _id: string;
   report: Pick<LiveReport, "merchantName" | "researchedAt">;
 };
 
-const mongoGlobal = globalThis as typeof globalThis & { marketPilotMongo?: MongoClient };
-
-export function allowsSavedReports(host: string | null) {
-  return process.env.NODE_ENV === "development" && /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host ?? "");
-}
-
-export function hasSavedReportStorage() {
-  return Boolean(process.env.MONGODB_URI?.trim());
-}
-
 function collection() {
-  const uri = process.env.MONGODB_URI?.trim();
-  if (process.env.NODE_ENV !== "development" || !uri) {
-    throw new Error("Saved report storage is unavailable.");
+  const client = getMongoClient();
+  if (!client) throw new Error("Saved report storage is unavailable.");
+  return client.db().collection<SavedReport>("marketpilot_saved_reports");
+}
+
+export async function saveReport(userId: string, report: LiveReport) {
+  const _id = createHash("sha256").update(JSON.stringify([userId, report])).digest("hex");
+  const ownedReport = { _id, userId };
+  const reports = collection();
+  try {
+    await reports.updateOne(ownedReport, { $setOnInsert: { report } }, { upsert: true });
+  } catch (error) {
+    // Two tabs may save the same snapshot at once.
+    if (!(error instanceof MongoServerError) || error.code !== 11000 ||
+        !await reports.findOne(ownedReport, { projection: { _id: 1 } })) throw error;
   }
-
-  mongoGlobal.marketPilotMongo ??= new MongoClient(uri, { serverSelectionTimeoutMS: 5_000 });
-  return mongoGlobal.marketPilotMongo.db().collection<SavedReport>("marketpilot_saved_reports");
+  return _id;
 }
 
-export async function saveReport(report: LiveReport) {
-  const id = createHash("sha256").update(JSON.stringify(report)).digest("hex");
-  await collection().updateOne({ _id: id }, { $setOnInsert: { report } }, { upsert: true });
-  return id;
-}
-
-export async function listSavedReports() {
-  return collection().find<SavedReportSummary>({}, {
+export async function listSavedReports(userId: string) {
+  return collection().find<SavedReportSummary>({ userId }, {
     projection: { "report.merchantName": 1, "report.researchedAt": 1 },
   }).sort({ "report.researchedAt": -1, _id: 1 }).toArray();
 }
 
-export async function findSavedReport(id: string) {
+export async function findSavedReport(userId: string, id: string) {
   if (!savedReportIdSchema.safeParse(id).success) return null;
 
-  const saved = await collection().findOne({ _id: id });
+  const saved = await collection().findOne({ _id: id, userId });
   return saved ? reportSnapshotSchema.parse(saved.report) : null;
 }
 
-export async function deleteSavedReport(id: string) {
-  await collection().deleteOne({ _id: id });
+export async function deleteSavedReport(userId: string, id: string) {
+  return (await collection().deleteOne({ _id: id, userId })).deletedCount === 1;
 }

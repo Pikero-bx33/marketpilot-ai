@@ -13,5 +13,7 @@ Sprint 6 covers the full journey test, evidence and navigation fixes, and a cred
 
 ## Later extension
 
+- Before enabling public live research, use Upstash Redis to enforce a server-side quota of 3 live research actions per signed-in user per day. Adjust the quota after measuring usage and cost.
 - Export reports to a Notion CRM.
 - Explore LinkedIn integration for contact discovery.
+- Record a two-minute screen walkthrough of Try the demo for the portfolio, using the script in docs/PORTFOLIO.md.

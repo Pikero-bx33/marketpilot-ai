@@ -511,3 +511,26 @@ The rerun shortlisted **Thome Media**, **HelloRetro**, and **X-Arcade**. **Pixel
 **Checks** Verified internal links and heading anchors, checked the walkthrough labels against the app, and confirmed that Git ignores `.env.local`. `git diff --check` passed. This documentation pass used the existing browser, lint, build, and live results recorded above.
 
 **Next decision and result** Stop for review before committing. A single uninterrupted live run from market comparison through a newly verified contact to a draft remains unverified.
+
+## Pre-release — Demo entry, French registry gaps, and Home navigation
+
+**Goal** Keep **Try the demo** as the public entry, simplify local merchant research, fill verifiable French registry gaps, and make the header link return to the merchant form.
+
+**Observation** Instrumented two runs on the unchanged route to compare returned sources, parsed fields, and validated output.
+
+| Field | Baseline diagnosis |
+| --- | --- |
+| Jeux Video Du Net creation date | **Missed in search.** Both runs matched the seller to JVO and returned its SIREN, but the searches did not retrieve the company register record. The model returned a null creation date before validation. |
+| Cdiscount creation date | **Omitted in the first run.** Search returned the company profile with the 1 August 1999 creation date, but the parsed field was null. The retry proposed the brand's 1998 launch year. The report's match validation rejected the submitted Cdiscount homepage as an identity citation because search had not returned it, so the proposed date never reached the report. [Returned company profile](https://www.pappers.fr/entreprise/cdiscount-424059822) |
+| Cdiscount turnover | **Omitted in the first run.** The same returned company profile lists FY 2024 turnover, but the model returned null. The retry still returned null and did not retrieve that profile. Neither run sent a turnover value to field-level validation. [Returned company profile](https://www.pappers.fr/entreprise/cdiscount-424059822#finances) |
+
+**Decision** Keep the exact-source identity gate and ask the model to cite the strongest evidence for the merchant match. Use a matched merchant's cited legal name and registration number for a targeted lookup in France's public company-search API. Accept the lookup only when the returned SIREN and legal name match. Fill missing creation dates from the legal-unit record and missing turnover from the latest fiscal year with a published amount in that response. The report links directly to the returned record. A missing, conflicting, or unavailable result leaves the field **Unknown**. [Official API documentation](https://www.data.gouv.fr/dataservices/api-recherche-dentreprises)
+
+| Check | Observed result |
+| --- | --- |
+| Live JVO and Cdiscount rerun | Both merchants matched. JVO (795240027) showed **15 October 2013** and turnover stayed **Unknown**. Cdiscount SA (424059822) showed **1 August 1999** and the targeted API lookup supplied **€1,234,529,311 · FY 2024**. Both creation dates were already supplied by cited search results in this rerun. [JVO register](https://annuaire-entreprises.data.gouv.fr/entreprise/795240027) · [Cdiscount register](https://annuaire-entreprises.data.gouv.fr/entreprise/cdiscount-cdiscount-cdiscount-com-cdiscount-pro-3w-regie-c-le-marche-c-les-deals-oceanic-continen-424059822) · [Cdiscount company API result](https://recherche-entreprises.api.gouv.fr/search?q=424059822) · [Cdiscount filed FY 2024 accounts](https://www.pappers.fr/entreprise/cdiscount-424059822/comptes/CDISCOUNT%20-%20Comptes%20sociaux%202024%2011-07-2025.pdf#page=27) |
+| Missing-field replay and fallbacks | Replayed both matched identities with creation and turnover missing. The live company API supplied both dates and only Cdiscount's turnover. Checks also kept gaps Unknown for a wrong legal name, an ambiguous merchant, a SIRET without a SIREN, conflicting identifiers, and an unavailable registry. |
+| Chromium at 375px and 1440px | The single **MarketPilot AI home** link returned from Find a target market by keyboard and from an in-place merchant report by click. The report used a replayed response to check the fiscal-year citation. The home form kept **Research live** as its only submit action. The separate keyless demo still completed all five steps with zero API or external requests. |
+| Lint and build | Passed with matching app files in the clean dependency copy. |
+
+**Next decision and result** Ready for review before deployment.

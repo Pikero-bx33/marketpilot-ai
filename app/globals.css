@@ -363,6 +363,10 @@ a:hover {
   color: var(--muted);
 }
 
+#merchant-name:focus::placeholder {
+  opacity: 0;
+}
+
 .field input[aria-invalid="true"] {
   border-color: #9c333b;
 }

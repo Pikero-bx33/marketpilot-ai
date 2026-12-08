@@ -16,7 +16,7 @@ const liveQualificationLabels = {
   onlineSelling: "Online selling",
   catalogueFit: dropshippingCatalogue.criterion,
   sellingDuration: "Online selling for at least 2 years",
-  turnover: "Current turnover",
+  turnover: "Reported turnover",
   transactions: "Country-level transaction history",
   integrationCapacity: "Integration capacity",
   supplierInterest: "Willingness to test a supplier",

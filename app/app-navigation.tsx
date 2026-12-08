@@ -22,10 +22,12 @@ export default function AppNavigation({ showSavedReports }: { showSavedReports: 
         toggle.current?.focus();
       }
     }}>
-      <Link href="/" className="brand" onNavigate={() => setOpen(false)}>
+      {/* A document navigation also clears an in-place merchant report at /. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/" className="brand" aria-label="MarketPilot AI home">
         <span className="brand-mark" aria-hidden="true">↗</span>
         MarketPilot AI
-      </Link>
+      </a>
       <button
         className="app-nav-toggle"
         type="button"

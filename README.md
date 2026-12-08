@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the app and select **Try the demo** in the navigation or on the merchant form. The walkthrough uses France, Video games, and saved evidence for Jeux Video Du Net. It runs without an OpenAI API key or MongoDB. [Home](http://127.0.0.1:3000) · [Open the demo directly](http://127.0.0.1:3000/demo)
+Open **Try the demo** for the public walkthrough, or choose **Research live** in the local app after configuring an API key. The demo uses France, Video games, and saved evidence for Jeux Video Du Net. It runs without an OpenAI API key or MongoDB. [Home](http://127.0.0.1:3000) · [Open the demo directly](http://127.0.0.1:3000/demo)
 
 ### Optional local configuration
 
@@ -19,8 +19,8 @@ Set these server-side variables in `.env.local` and restart the dev server after
 
 | Variable | Purpose |
 | --- | --- |
-| `OPENAI_API_KEY` | Enables live research and AI reports from saved evidence. |
-| `OPENAI_RESEARCH_MODEL` | Overrides `gpt-6-luna` for merchant research, market comparison, prospect discovery, contact research, and AI reports from saved evidence. |
+| `OPENAI_API_KEY` | Enables live research. |
+| `OPENAI_RESEARCH_MODEL` | Overrides `gpt-6-luna` for merchant research, market comparison, prospect discovery, and contact research. |
 | `MONGODB_URI` | Enables saving and reopening live reports on the local development server. |
 
 ## Checks

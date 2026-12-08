@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { merchant, type GeneratedReport } from "./merchant-evidence";
 import LiveMerchantReport from "./live-merchant-report";
@@ -12,7 +13,8 @@ const generationError = "The AI report could not be generated. Try again or run 
 export default function MerchantResearch({
   initialName = merchant.name,
   initialUrl = "",
-}: { initialName?: string; initialUrl?: string }) {
+  marketReturnHref,
+}: { initialName?: string; initialUrl?: string; marketReturnHref?: string }) {
   const [name, setName] = useState(initialName);
   const [url, setUrl] = useState(initialUrl);
   const [error, setError] = useState("");
@@ -22,6 +24,11 @@ export default function MerchantResearch({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const hasOpenedReport = useRef(false);
+  const returnToMarket = marketReturnHref && (
+    <Link href={marketReturnHref} className="back-button">
+      <span aria-hidden="true">←</span> Back to market results
+    </Link>
+  );
 
   useEffect(() => {
     if (report) {
@@ -81,6 +88,7 @@ export default function MerchantResearch({
     const generating = pendingAction !== null;
     return (
       <div className="research">
+        {returnToMarket}
         <h1>Research a merchant</h1>
         <p className="intro">
           Review marketplace evidence and prepare your next sales conversation.
@@ -157,7 +165,7 @@ export default function MerchantResearch({
         report={report}
         titleRef={titleRef}
         onBack={() => setReport(null)}
-        actions={process.env.NODE_ENV === "development" ? <SaveLiveReport report={report} /> : undefined}
+        actions={<>{returnToMarket}{process.env.NODE_ENV === "development" && <SaveLiveReport report={report} />}</>}
       />
     );
   }
@@ -167,6 +175,7 @@ export default function MerchantResearch({
       aiReport={report === "sample" ? null : report}
       titleRef={titleRef}
       onBack={() => setReport(null)}
+      actions={returnToMarket}
     />
   );
 }

@@ -2,13 +2,18 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { Prospect } from "../prospects";
 import { ReportCitations } from "../report-layout";
+import { marketSearchParam } from "./market-search-session";
 
 export type ProspectSearch =
   | { country: string; status: "loading" }
   | { country: string; status: "error"; message: string }
   | { country: string; status: "complete"; prospects: Prospect[] };
 
-export default function ProspectResults({ result, countryName }: { result: ProspectSearch; countryName: string }) {
+export default function ProspectResults({ result, countryName, searchId }: {
+  result: ProspectSearch;
+  countryName: string;
+  searchId: string | null;
+}) {
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -35,7 +40,7 @@ export default function ProspectResults({ result, countryName }: { result: Prosp
                 </div>
                 <Link
                   className="secondary-button"
-                  href={{ pathname: "/", query: { merchant: name, url: profileUrl } }}
+                  href={{ pathname: "/", query: { merchant: name, url: profileUrl, ...(searchId && { [marketSearchParam]: searchId }) } }}
                   prefetch={false}
                 >
                   Research merchant

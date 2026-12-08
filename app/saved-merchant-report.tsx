@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import CatalogueFitRow from "./catalogue-fit-row";
 import { dropshippingCatalogue, matchedCategoryNames } from "./dropshipping-catalogue";
 import { marketplaceEvidence, markets, merchant, qualification, savedCatalogueFit, type GeneratedReport } from "./merchant-evidence";
@@ -9,9 +9,10 @@ type SavedMerchantReportProps = {
   aiReport: GeneratedReport | null;
   titleRef: Ref<HTMLHeadingElement>;
   onBack: () => void;
+  actions?: ReactNode;
 };
 
-export default function SavedMerchantReport({ aiReport, titleRef, onBack }: SavedMerchantReportProps) {
+export default function SavedMerchantReport({ aiReport, titleRef, onBack, actions }: SavedMerchantReportProps) {
   return (
     <ReportLayout
       title={merchant.name}
@@ -22,6 +23,7 @@ export default function SavedMerchantReport({ aiReport, titleRef, onBack }: Save
       formattedDate={merchant.checkedLabel}
       titleRef={titleRef}
       onBack={onBack}
+      actions={actions}
       contacts={(
         <RelevantContacts
           merchant={{

@@ -446,3 +446,18 @@ LinkedIn DM (55 words)
 | Lint and build | Passed in the clean dependency copy. |
 
 **Next decision and result** Stop for review. The live check covered the cited SELL case. A fresh three-country browser comparison remains to be run. Sources with unavailable or unreadable text can leave numeric evidence Unknown.
+
+## Sprint 6B.2 — Restore market research after opening a merchant
+
+**Goal** Preserve the comparison and shortlist when returning from a merchant handoff.
+
+**Decision** Keep each completed comparison or shortlist with its submitted category and countries in [tab-local session storage](../app/target-markets/market-search-session.ts). Store the snapshot ID in the market history entry and merchant handoff. Browser Back and **Back to market results** restore the same snapshot. Editing the criteria keeps the old results associated with their original inputs and prompts the user to run a new search. A comparison response must match the submitted category and countries before it can replace the result.
+
+| Check | Observed result |
+| --- | --- |
+| Browser Back at 375px and 1440px | With mocked research responses in the production build, opening a merchant from the France shortlist and pressing Back restored the Video games comparison for France, Spain, and Italy, the original timestamp and citations, the selected France market, and its shortlist. Restoration and refresh sent zero research API requests. |
+| App return | **Back to market results** restored the same results from both the prefilled merchant form and the completed merchant report at both widths. |
+| Editing and separate searches | Verified the original form selections on edit. Changing criteria displayed the new-search prompt and hid the old shortlist. A mismatched response was rejected. An explicit search with the new criteria produced independent results, and the original snapshot could still be reopened. |
+| Lint and build | Passed in the clean dependency copy. |
+
+**Next decision and result** Stop for review before committing. Restoration is local to the browser tab and was tested without live API calls.

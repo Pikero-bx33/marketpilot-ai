@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { dropshippingCatalogue, type CatalogueCategory } from "../dropshipping-catalogue";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { dropshippingCatalogue } from "../dropshipping-catalogue";
 import type { MarketCountryOption } from "../market-countries";
 import { channelLabels, demandMeasureLabels, merchantEntryPoint } from "../market-evidence";
 import type { MarketResearchReport, TargetMarket } from "../market-research";
 import type { Prospect } from "../prospects";
 import { formatResearchDate, ReportCitations } from "../report-layout";
+import { marketSearchId, marketSearchParam, parseMarketSearch, readMarketSearch, saveMarketSearch, type MarketSearchSnapshot } from "./market-search-session";
 import ProspectResults, { type ProspectSearch } from "./prospect-results";
 
 function CountryFindings({ market, countryName, findingProspects, onFindProspects }: {
@@ -92,23 +94,56 @@ function CountryFindings({ market, countryName, findingProspects, onFindProspect
   );
 }
 
+// Published snapshots are immutable. Navigation changes the key used to read them.
+const subscribeToSearch = () => () => {};
+const serverSearch = () => null;
+
 export default function TargetMarketResearch({ countryOptions }: { countryOptions: MarketCountryOption[] }) {
-  const [category, setCategory] = useState("");
-  const [countries, setCountries] = useState(["", "", ""]);
-  const [report, setReport] = useState<MarketResearchReport | null>(null);
+  const searchId = marketSearchId(useSearchParams().get(marketSearchParam));
+  const serialized = useSyncExternalStore(subscribeToSearch, () => readMarketSearch(searchId), serverSearch);
+  const initialSnapshot = parseMarketSearch(serialized, countryOptions);
+  return (
+    <MarketSearch
+      key={initialSnapshot ? searchId : "new-search"}
+      countryOptions={countryOptions}
+      initialSnapshot={initialSnapshot}
+      initialSearchId={searchId}
+    />
+  );
+}
+
+function MarketSearch({ countryOptions, initialSnapshot, initialSearchId }: {
+  countryOptions: MarketCountryOption[];
+  initialSnapshot: MarketSearchSnapshot | null;
+  initialSearchId: string | null;
+}) {
+  const [category, setCategory] = useState<string>(initialSnapshot?.category ?? "");
+  const [countries, setCountries] = useState(initialSnapshot?.countries ?? ["", "", ""]);
+  const [snapshot, setSnapshot] = useState(initialSnapshot);
+  const [searchId, setSearchId] = useState(initialSearchId);
+  const [editing, setEditing] = useState(!initialSnapshot);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [prospectSearch, setProspectSearch] = useState<ProspectSearch | null>(null);
+  const [prospectSearch, setProspectSearch] = useState<ProspectSearch | null>(initialSnapshot?.shortlist ?? null);
   const title = useRef<HTMLHeadingElement>(null);
+  const marketRequest = useRef<AbortController | null>(null);
   const prospectRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (report) title.current?.focus();
-  }, [report]);
+    if (!editing && snapshot && !prospectSearch) title.current?.focus();
+  }, [editing, snapshot, prospectSearch]);
 
-  useEffect(() => () => prospectRequest.current?.abort(), []);
+  useEffect(() => () => {
+    marketRequest.current?.abort();
+    prospectRequest.current?.abort();
+  }, []);
 
-  async function findProspects(country: string, category: CatalogueCategory) {
+  function showSnapshot(next: MarketSearchSnapshot) {
+    setSnapshot(next);
+    setSearchId(saveMarketSearch(next));
+  }
+
+  async function findProspects(country: string, current: MarketSearchSnapshot) {
     prospectRequest.current?.abort();
     const request = new AbortController();
     prospectRequest.current = request;
@@ -119,14 +154,18 @@ export default function TargetMarketResearch({ countryOptions }: { countryOption
       const response = await fetch("/api/prospects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ country, category }),
+        body: JSON.stringify({ country, category: current.report.category }),
         signal: request.signal,
       });
       const result = await response.json() as { prospects?: Prospect[]; error?: string };
       if (request.signal.aborted) return;
-      setProspectSearch(response.ok && result.prospects
-        ? { country, status: "complete", prospects: result.prospects }
-        : { country, status: "error", message: result.error || fallback });
+      if (response.ok && result.prospects) {
+        const shortlist = { country, status: "complete", prospects: result.prospects } as const;
+        setProspectSearch(shortlist);
+        showSnapshot({ ...current, shortlist });
+      } else {
+        setProspectSearch({ country, status: "error", message: result.error || fallback });
+      }
     } catch {
       if (!request.signal.aborted) setProspectSearch({ country, status: "error", message: fallback });
     }
@@ -136,28 +175,38 @@ export default function TargetMarketResearch({ countryOptions }: { countryOption
     event.preventDefault();
     if (pending) return;
 
+    marketRequest.current?.abort();
+    const request = new AbortController();
+    marketRequest.current = request;
     setError("");
     setPending(true);
+    const countryCodes = countries.filter(Boolean);
     try {
       const response = await fetch("/api/market-research", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, countries: countries.filter(Boolean) }),
+        body: JSON.stringify({ category, countries: countryCodes }),
+        signal: request.signal,
       });
       const result = await response.json() as { report?: MarketResearchReport; error?: string };
-      if (!response.ok || !result.report) {
+      if (request.signal.aborted) return;
+      if (!response.ok || !result.report || result.report.category !== category ||
+        result.report.markets.map(({ code }) => code).join() !== countryCodes.join()) {
         setError(result.error || "Market research could not be completed. Try again.");
         return;
       }
-      setReport(result.report);
+      setProspectSearch(null);
+      setEditing(false);
+      showSnapshot({ category: result.report.category, countries, report: result.report, shortlist: null });
     } catch {
-      setError("Market research could not be completed. Try again.");
+      if (!request.signal.aborted) setError("Market research could not be completed. Try again.");
     } finally {
-      setPending(false);
+      if (!request.signal.aborted) setPending(false);
     }
   }
 
-  if (report) {
+  if (snapshot && !editing) {
+    const { report } = snapshot;
     const { recommendation, recommendationGap, researchedAt } = report;
     const countryNames = new Map(countryOptions.map(({ code, label }) => [code, label]));
     const countryName = (code: string) => countryNames.get(code) ?? code;
@@ -165,8 +214,8 @@ export default function TargetMarketResearch({ countryOptions }: { countryOption
       <article className="report" aria-labelledby="market-report-title">
         <button className="back-button" type="button" onClick={() => {
           prospectRequest.current?.abort();
-          setProspectSearch(null);
-          setReport(null);
+          setProspectSearch(snapshot.shortlist);
+          setEditing(true);
         }}>
           <span aria-hidden="true">←</span> Edit market search
         </button>
@@ -187,7 +236,7 @@ export default function TargetMarketResearch({ countryOptions }: { countryOption
           {recommendation && <ReportCitations urls={recommendation.sourceUrls} />}
         </section>
 
-        {prospectSearch && <ProspectResults result={prospectSearch} countryName={countryName(prospectSearch.country)} />}
+        {prospectSearch && <ProspectResults result={prospectSearch} countryName={countryName(prospectSearch.country)} searchId={searchId} />}
 
         <div className="market-grid">
           {report.markets.map((market) => (
@@ -196,13 +245,16 @@ export default function TargetMarketResearch({ countryOptions }: { countryOption
               market={market}
               countryName={countryName(market.code)}
               findingProspects={prospectSearch?.country === market.code && prospectSearch.status === "loading"}
-              onFindProspects={() => findProspects(market.code, report.category)}
+              onFindProspects={() => findProspects(market.code, snapshot)}
             />
           ))}
         </div>
       </article>
     );
   }
+
+  const criteriaChanged = snapshot && (snapshot.category !== category ||
+    snapshot.countries.filter(Boolean).join() !== countries.filter(Boolean).join());
 
   return (
     <div className="research market-research">
@@ -242,8 +294,11 @@ export default function TargetMarketResearch({ countryOptions }: { countryOption
 
         <div className="report-actions">
           <button className="primary-button" type="submit" disabled={pending}>Research markets</button>
+          {snapshot && !criteriaChanged && <button className="secondary-button" type="button" disabled={pending} onClick={() => setEditing(false)}>View existing results</button>}
         </div>
         {pending && <p className="sample-note" role="status">Searching for country-specific evidence…</p>}
+        {!pending && criteriaChanged && <p className="sample-note" role="status">Criteria changed. Run a new search to update the comparison and shortlist.</p>}
+        {!snapshot && initialSearchId && <p className="sample-note">These results are unavailable in this tab. Run a new search to continue.</p>}
         {error && <p className="field-error" role="alert">{error}</p>}
       </form>
     </div>

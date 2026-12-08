@@ -1,17 +1,27 @@
 # MarketPilot AI
 
-A Next.js starter using the App Router, TypeScript, Tailwind CSS, and ESLint.
+MarketPilot AI is a mobile-first sales acquisition app and a portfolio project for learning how to build with AI. It helps a sales researcher compare markets for a dropshipping category, qualify merchants with cited evidence, find relevant contacts, and prepare editable outreach for human review.
 
-## Local development
+## Run locally
+
+Use Node.js 22 or later and run these commands from the repository root.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The home page is in `app/page.tsx`.
+Open the app and select **Try the demo** in the navigation or on the merchant form. The walkthrough uses France, Video games, and saved evidence for Jeux Video Du Net. It runs without an OpenAI API key or MongoDB. [Home](http://127.0.0.1:3000) · [Open the demo directly](http://127.0.0.1:3000/demo)
 
-Set `OPENAI_RESEARCH_MODEL` in `.env.local` to override the server-side model for live merchant research, target market comparison, prospect discovery, and AI reports from saved evidence. These flows default to `gpt-6-luna` when the variable is unset or blank. Restart the dev server after changing `.env.local`.
+### Optional local configuration
+
+Set these server-side variables in `.env.local` and restart the dev server after changes. Git ignores `.env.local`.
+
+| Variable | Purpose |
+| --- | --- |
+| `OPENAI_API_KEY` | Enables live research and AI reports from saved evidence. |
+| `OPENAI_RESEARCH_MODEL` | Overrides `gpt-6-luna` for merchant research, market comparison, prospect discovery, contact research, and AI reports from saved evidence. |
+| `MONGODB_URI` | Enables saving and reopening live reports on the local development server. |
 
 ## Checks
 
@@ -20,4 +30,4 @@ npm run lint
 npm run build
 ```
 
-Git ignores `.env` and `.env*` files.
+See the [portfolio case study](docs/PORTFOLIO.md), [workflow log](docs/WORKFLOW.md), and [roadmap](docs/ROADMAP.md).

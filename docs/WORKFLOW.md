@@ -501,3 +501,13 @@ The rerun shortlisted **Thome Media**, **HelloRetro**, and **X-Arcade**. **Pixel
 | Lint and build | Passed in the clean dependency copy. The build prerendered `/demo`. |
 
 **Next decision and result** Ready for review. The walkthrough uses saved data throughout. Live research and persistence are outside this check.
+
+## Sprint 6C — Portfolio documentation
+
+**Goal** Make the project easy to run locally and explain how evidence informs each step from market selection to an editable outreach draft.
+
+**Decision** Document local setup and **Try the demo** in the [README](../README.md). Add the business case, the two-minute walkthrough, and the handling of **Unknown** findings to the [portfolio case study](PORTFOLIO.md). Use the verified Sprint 6 results to distinguish the repeatable France and Jeux Video Du Net demo with its fictional contact from the live research and MongoDB checks. Mark Sprint 5 complete and Sprint 6 ready for review in the [roadmap](ROADMAP.md).
+
+**Checks** Verified internal links and heading anchors, checked the walkthrough labels against the app, and confirmed that Git ignores `.env.local`. `git diff --check` passed. This documentation pass used the existing browser, lint, build, and live results recorded above.
+
+**Next decision and result** Stop for review before committing. A single uninterrupted live run from market comparison through a newly verified contact to a draft remains unverified.

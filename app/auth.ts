@@ -5,6 +5,7 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { z } from "zod";
 import { jobFunctions } from "./account-fields";
+import { authUserCollection } from "./auth-collections";
 import { getMongoClient } from "./mongodb";
 
 const signup = z.object({
@@ -31,7 +32,7 @@ function createAuth(client: NonNullable<ReturnType<typeof getMongoClient>>, secr
     account: { modelName: "marketpilot_account" },
     verification: { modelName: "marketpilot_verification" },
     user: {
-      modelName: "marketpilot_user",
+      modelName: authUserCollection,
       additionalFields: {
         firstName: { type: "string", required: true },
         lastName: { type: "string", required: true },

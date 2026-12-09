@@ -582,3 +582,46 @@ The rerun shortlisted **Thome Media**, **HelloRetro**, and **X-Arcade**. **Pixel
 **Checks** In the local production build, researched Jeux Video Du Net live, saved it from the merchant report, and confirmed the full snapshot and matching account ID in MongoDB. Refresh and reopen preserved the research date and made no new research request. Repeat saves kept one row. A second account could neither see, open, nor delete the first account's report. A supplied owner ID was ignored, and the same snapshot could be saved separately by the second account. Cancel preserved the report and confirmed deletion removed only the owner's selected row. Signed-out mutations returned HTTP 401 and the cross-origin delete returned HTTP 403. Lint and build passed. Temporary test records were cleaned up.
 
 **Result** Account-owned live reports are complete. Sprint 7C is next for signup tracking and private export.
+
+## Sprint 7C — Weekly signup sync to Notion
+
+**Goal** Sync Better Auth profiles from MongoDB to the private [MarketPilot-AI / users database](https://app.notion.com/p/430ce98e72fe816896f9f61a7c0b1eda) every Monday at 08:00 UTC. MongoDB remains the source of truth.
+
+**Decision** Vercel Cron calls `GET /api/cron/sync-signups` with `Authorization: Bearer <CRON_SECRET>`. The route checks it before connecting to either service. It copies first name, last name, email, company, job function, and `createdAt` as **Signup date**. It leaves **Last sign-in** unset on new rows and omits the property from updates. The sync matches by **MongoDB User ID**, skips unchanged rows, and uses a MongoDB lease to keep overlapping invocations from writing. After an uncertain create, the lease stays in place for up to two minutes so a rerun can check for the row before creating it again. Logs contain counts and fixed error categories. [Vercel Cron authentication](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs) · [Notion data source query](https://developers.notion.com/reference/query-a-data-source)
+
+### Setup before deployment
+
+1. In Notion, create an internal connection in the same workspace and grant **Read content**, **Insert content**, and **Update content**. Open the private database and add the connection through the **Connections** menu. Keep the database shared only with the intended reviewers. [Notion connection setup](https://developers.notion.com/guides/notion-api/quick-start)
+2. Add **MongoDB User ID** as a **Text** property. Keep **First name** as Title, **Last name** and **Company** as Text, **Email** as Email, **Job function** as Select with the signup choices, and **Signup date** and **Last sign-in** as Date. For any manually entered rows representing existing accounts, fill in their verified MongoDB IDs before the first run to match those rows. The sync uses the ID for matching.
+3. In the Vercel project's **Settings → Environment Variables**, set the values below for **Production**. Keep the token and secret in server-side variables. The existing `MONGODB_URI` must point to the app database with the Better Auth user collection and permit reads there and writes to the sync locks collection.
+
+   | Variable | Value |
+   | --- | --- |
+   | `NOTION_API_KEY` | Internal connection token from Notion. |
+   | `NOTION_DATA_SOURCE_ID` | `430ce98e-72fe-813c-ab4c-000b79c1f5e2` for the verified destination. Use the data source ID rather than the parent database ID. |
+   | `CRON_SECRET` | A new random secret of at least 16 characters, for example one generated with `openssl rand -hex 32`. Vercel supplies it in the bearer header. |
+
+4. After deploying, check that Vercel lists one job for `0 8 * * 1` and inspect the first run's counts in the function logs. If a partial run fails, invoke the protected route again after the error is resolved and any lease has expired. If duplicate IDs are reported, correct the affected Notion rows before rerunning. [Vercel Cron management](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs)
+
+### Verification
+
+| Check | Observed result |
+| --- | --- |
+| First sync and rerun | The production build read two synthetic users from an isolated MongoDB database and created two rows in a local Notion API mock. A rerun reported both unchanged, with the same two rows. Signup date matched `createdAt` and Last sign-in stayed blank. |
+| Profile change | Changed one user's company and job function in MongoDB. The next sync updated the same Notion page ID and kept the row count at two. |
+| Overlap and partial failure | A parallel request returned `already_running`. Simulated a create that wrote its row but returned HTTP 500. After simulating lease expiry, a rerun matched that row by ID and kept the total at three. |
+| Authorization and logging | Missing and wrong bearer secrets returned HTTP 401 before either service was used. The Cron secret did not authenticate the live research API. The logs contained counts and sanitised errors. |
+| Lint and build | Passed with `npm run lint` and `npm run build`. |
+
+### Local live Notion check — 9 December 2026
+
+Ran the production build locally with one synthetic Better Auth account in a separate MongoDB database. The usual database settings stayed intact. The cron endpoint used the bearer secret from `.env.local` and the real Notion connection.
+
+| Run | Created | Updated | Unchanged | Verified in Notion |
+| --- | ---: | ---: | ---: | --- |
+| First run | 1 | 0 | 0 | Exactly one row matched the synthetic account's MongoDB User ID. Signup date matched MongoDB's `createdAt` to the minute, and Last sign-in was blank. |
+| Rerun | 0 | 0 | 1 | The same page ID was returned, and exactly one row still matched the account. |
+
+The live readback showed that Notion drops seconds and milliseconds from Signup date. This test's MongoDB timestamp was `2026-12-09T09:32:23.725Z` and Notion returned `2026-12-09T09:32:00.000Z`. The sync now writes and compares at minute precision. Lint and build passed after the adjustment.
+
+**Result** The live connection and ID property worked locally. The source test account and its Notion row remain available for review. Vercel configuration and the first scheduled invocation remain unverified. [Synthetic test row](https://app.notion.com/p/Sprint-7C-431ce98e72fe813a98c3d2bc311ef9bd)

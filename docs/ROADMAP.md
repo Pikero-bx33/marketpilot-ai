@@ -10,7 +10,7 @@
 | Sprint 6 | Test and polish the portfolio demo | Ready for review |
 | Sprint 7A | Accounts | Complete |
 | Sprint 7B | Private Saved Reports in MongoDB | Complete |
-| Sprint 7C | Signup tracking and private export | Next |
+| Sprint 7C | Sync signups from MongoDB to a private Notion database weekly | Implementation ready for review |
 | Sprint 7D | Email verification, password reset, and Vercel release checks | Planned |
 
 Sprint 6 covers the full journey test, evidence and navigation fixes, and a credential-free walkthrough. Sprint 6C documents the setup, walkthrough, and live verification. [Portfolio case study](PORTFOLIO.md) · [Workflow log](WORKFLOW.md)
@@ -21,3 +21,9 @@ Sprint 6 covers the full journey test, evidence and navigation fixes, and a cred
 - Export reports to a Notion CRM.
 - Explore LinkedIn integration for contact discovery.
 - Record a two-minute screen walkthrough of Try the demo for the portfolio, using the script in docs/PORTFOLIO.md.
+- Track submitted merchant search keywords and link saved reports to their originating search and merchant. Use MongoDB to summarise top searches, most-saved merchants, and the share of searches that lead to a save. Distinguish demo activity from live research. Define retention and update the privacy notice before enabling tracking.
+MarketPilot already knows who ran a search and who saved a report. Linking those two actions would show you which merchants users research and which reports they find worth keeping.
+  1. Record the search in MongoDB. When a signed-in user submits a merchant search, store the submitted keyword, timestamp, and a unique search ID.
+  2. Link it to the saved report. When the user saves a result, keep the search ID and the merchant name on the saved report. The keyword and the merchant can differ if someone searches by a storefront name.
+  3. Summarise the activity. Start with top search terms, most-saved merchants, and the share of searches that lead to a save. Distinguish demo activity from live research so the sample merchant doesn’t skew the results.
+  Keep raw activity in MongoDB initially. Before enabling the feature, explain what you collect in the privacy notice and decide how long to retain it

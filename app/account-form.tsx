@@ -43,7 +43,9 @@ function PasswordField({ signup, confirmation = false }: { signup: boolean; conf
   );
 }
 
-export default function AccountForm({ signup = false }: { signup?: boolean }) {
+export default function AccountForm({
+  signup = false, notice, showRecoveryLinks = false,
+}: { signup?: boolean; notice?: string; showRecoveryLinks?: boolean }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -68,12 +70,16 @@ export default function AccountForm({ signup = false }: { signup?: boolean }) {
         body: JSON.stringify(fields),
       });
       if (!response.ok) {
-        const result = await response.json().catch(() => null) as { message?: string } | null;
+        const result = await response.json().catch(() => null) as { message?: string; code?: string } | null;
+        const verificationMessage = showRecoveryLinks
+          ? "Verify your email before signing in. You can resend the verification email below."
+          : "Verify your email before signing in.";
         setError(response.status >= 500 ? "Accounts are unavailable right now. Try again." :
-          result?.message || (signup ? "Check your sign-up details." : "Check your email and password."));
+          result?.code === "EMAIL_NOT_VERIFIED" ? verificationMessage :
+            result?.message || (signup ? "Check your sign-up details." : "Check your email and password."));
         return;
       }
-      window.location.replace("/");
+      window.location.replace(signup ? "/resend-verification" : "/");
     } catch {
       setError("Accounts are unavailable right now. Try again.");
     } finally {
@@ -85,6 +91,7 @@ export default function AccountForm({ signup = false }: { signup?: boolean }) {
     <section className="research account">
       <h1>{signup ? "Sign up" : "Sign in"}</h1>
       <p className="intro">{signup ? "Create your MarketPilot AI account." : "Sign in to MarketPilot AI."}</p>
+      {notice && <p className="intro" role="status">{notice}</p>}
       <form className="surface merchant-form" method="post" onSubmit={submit}>
         {signup && (
           <div className="account-name-fields">
@@ -120,12 +127,19 @@ export default function AccountForm({ signup = false }: { signup?: boolean }) {
           </>
         )}
         {error && <p className="field-error" role="alert">{error}</p>}
+        {signup && <p className="small-note">Read the <Link href="/privacy">privacy notice</Link> before signing up.</p>}
         <button className="primary-button" type="submit" disabled={pending}>
           {signup ? (pending ? "Creating account…" : "Sign up") : (pending ? "Signing in…" : "Sign in")}
         </button>
       </form>
       <p className="intro">{signup ? <>Already have an account? <Link href="/sign-in">Sign in</Link>.</> :
         <>Don’t have an account yet? <Link href="/sign-up">Sign up</Link>.</>}</p>
+      {!signup && showRecoveryLinks && (
+        <p className="intro">
+          <Link href="/forgot-password">Forgot your password?</Link>{" · "}
+          <Link href="/resend-verification">Resend verification email</Link>
+        </p>
+      )}
     </section>
   );
 }

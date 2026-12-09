@@ -6,6 +6,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { z } from "zod";
 import { jobFunctions } from "./account-fields";
 import { authUserCollection } from "./auth-collections";
+import { hasAuthEmailSender, queueAuthEmail } from "./auth-email";
 import { getMongoClient } from "./mongodb";
 
 const signup = z.object({
@@ -27,10 +28,23 @@ function createAuth(client: NonNullable<ReturnType<typeof getMongoClient>>, secr
     baseURL,
     secret,
     database: mongodbAdapter(client.db()),
-    emailAndPassword: { enabled: true },
+    logger: { disabled: true },
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: true,
+      resetPasswordTokenExpiresIn: 3600,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, token }) => queueAuthEmail("reset", user.email, token, baseURL),
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: false,
+      expiresIn: 3600,
+      sendVerificationEmail: async ({ user, token }) => queueAuthEmail("verification", user.email, token, baseURL),
+    },
     session: { modelName: "marketpilot_session", cookieCache: { enabled: false } },
     account: { modelName: "marketpilot_account" },
-    verification: { modelName: "marketpilot_verification" },
+    verification: { modelName: "marketpilot_verification", storeIdentifier: "hashed" },
     user: {
       modelName: authUserCollection,
       additionalFields: {
@@ -42,6 +56,9 @@ function createAuth(client: NonNullable<ReturnType<typeof getMongoClient>>, secr
     },
     hooks: {
       before: createAuthMiddleware(async (context) => {
+        if (["/sign-up/email", "/send-verification-email", "/request-password-reset"].includes(context.path) && !hasAuthEmailSender()) {
+          throw new APIError("SERVICE_UNAVAILABLE", { message: "Email delivery is unavailable right now. Try again later." });
+        }
         if (context.path !== "/sign-up/email") return;
         const parsed = signup.safeParse(context.body);
         if (!parsed.success) {

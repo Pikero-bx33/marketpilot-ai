@@ -625,3 +625,39 @@ Ran the production build locally with one synthetic Better Auth account in a sep
 The live readback showed that Notion drops seconds and milliseconds from Signup date. This test's MongoDB timestamp was `2026-12-09T09:32:23.725Z` and Notion returned `2026-12-09T09:32:00.000Z`. The sync now writes and compares at minute precision. Lint and build passed after the adjustment.
 
 **Result** The live connection and ID property worked locally. The source test account and its Notion row remain available for review. Vercel configuration and the first scheduled invocation remain unverified. [Synthetic test row](https://app.notion.com/p/Sprint-7C-431ce98e72fe813a98c3d2bc311ef9bd)
+
+## Sprint 7D — Prepare for public launch
+
+**Decision** Require a verified email in Better Auth and reject existing unverified sessions at the app's shared server check. Sign-up sends a verification email, and Sign in links to resend and password recovery. Both link types expire after an hour. Password reset requests use the same response for registered and unregistered addresses, and a successful reset revokes existing sessions. Resend sends transactional mail after the API response. Tokens stay in email link fragments until the user submits a POST, and email delivery logs use fixed categories and provider status only. [Better Auth email and password](https://better-auth.com/docs/authentication/email-password) · [Resend email API](https://resend.com/docs/api-reference/emails/send-email)
+
+### Sender setup
+
+1. Add a sending domain or subdomain in Resend, publish its required DNS records, and wait for verification. Turn off link tracking for authentication emails so links open directly on MarketPilot AI. [Resend domains](https://resend.com/docs/dashboard/domains/introduction)
+2. Set `RESEND_API_KEY` to a server-side key with sending access and `AUTH_EMAIL_FROM` to an address on that verified domain. Use the environment-specific `BETTER_AUTH_URL` for the exact browser origin that should open the links. Keep tokens and links out of application logs and test output.
+3. Set `PRIVACY_CONTACT_EMAIL` to a monitored address and check that the signup privacy link shows it.
+
+### Privacy details to confirm before publishing
+
+- Confirm the controller's name, contact address, applicable legal bases, and the complaint contact for the intended audience. [European Commission guidance on data rights](https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en)
+- Confirm retention periods and deletion procedures for accounts, saved reports, session and email records, backups, logs, and the private Notion export. Define how a request is verified and how deletions are carried through MongoDB and Notion. The current notice describes the absence of an automatic account or export deletion schedule.
+- Confirm the production service providers, access to the private signup database, and any international transfer disclosures.
+
+### Local verification
+
+| Check | Observed result |
+| --- | --- |
+| Signup and verification | Chromium opened the privacy notice from signup, created a synthetic account, and confirmed that unverified sign-in returned HTTP 403. The captured verification email verified the account, and manual sign-in opened the app. |
+| Existing account and link recovery | An existing unverified test account received a resend and could sign in after verification. An invalid verification link and an expired reset link both offered a way to request a new link. A valid verification link worked when opened from the same tab after an invalid one. |
+| Password reset | Registered and unregistered addresses received the same HTTP status and JSON response. A captured reset link changed the password. The old password failed and the new password signed in. Application output contained no mail credentials or link tokens. |
+| Saved report | A verified account researched Jeux Video Du Net live, saved the report in the isolated MongoDB database, and reopened it after refresh without another research request. |
+| Lint and build | Passed with `npm run lint` and `npm run build` in a clean dependency copy. |
+
+The local checks used synthetic accounts in a temporary MongoDB database and a local capture of Resend requests. Real inbox delivery and Vercel Preview checks remain pending. No production deployment was made.
+
+### Vercel Preview checklist
+
+- [ ] Use a Preview deployment and a separate test MongoDB database. Set `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `RESEND_API_KEY`, `AUTH_EMAIL_FROM`, and `PRIVACY_CONTACT_EMAIL` for Preview. Use the exact HTTPS preview origin for `BETTER_AUTH_URL`. Use a scoped OpenAI key if testing live research. [Vercel Preview environments](https://vercel.com/academy/svelte-on-vercel/preview-deployments)
+- [ ] Confirm real delivery to a test inbox for signup, resend, and reset. Follow the links on the Preview origin with an authorized account if Preview protection applies. Test an existing unverified account, a rejected unverified login, and an expired link with its recovery action. [Vercel Preview access](https://vercel.com/docs/deployments/sharing-deployments)
+- [ ] Confirm the reset request gives the same response for known and unknown addresses. Verify that the new password works, the old one fails, and any prior sessions were revoked.
+- [ ] Confirm a saved live report opens after refresh under the verified owner and check the privacy notice on mobile.
+- [ ] Check that Preview uses test-only data and credentials. Confirm the production signup sync configuration and privacy sign-off before any production deployment.

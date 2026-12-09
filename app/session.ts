@@ -7,7 +7,8 @@ import { getAuth } from "./auth";
 
 export async function verifySession(requestHeaders: Headers) {
   const auth = getAuth();
-  return auth ? auth.api.getSession({ headers: requestHeaders }) : null;
+  const session = await auth?.api.getSession({ headers: requestHeaders });
+  return session?.user.emailVerified ? session : null;
 }
 
 export const getPageSession = cache(async () => verifySession(await headers()));

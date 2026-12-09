@@ -3,12 +3,13 @@ import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { getAuth } from "./auth";
+import { getAuth, isEmailVerificationRequired } from "./auth";
 
 export async function verifySession(requestHeaders: Headers) {
   const auth = getAuth();
   const session = await auth?.api.getSession({ headers: requestHeaders });
-  return session?.user.emailVerified ? session : null;
+  if (!session || (isEmailVerificationRequired() && !session.user.emailVerified)) return null;
+  return session;
 }
 
 export const getPageSession = cache(async () => verifySession(await headers()));

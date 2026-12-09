@@ -1,3 +1,4 @@
+import { getAuthBaseURL } from "../../auth";
 import { deleteSavedReport, reportSnapshotSchema, savedReportIdSchema, saveReport } from "../../saved-report-store";
 import { verifySession } from "../../session";
 
@@ -6,7 +7,7 @@ async function reportOwner(request: Request) {
   if (!session) return Response.json({ error: "Sign in to continue." }, { status: 401 });
 
   const origin = request.headers.get("origin");
-  const baseURL = process.env.BETTER_AUTH_URL?.trim();
+  const baseURL = getAuthBaseURL();
   if (origin && (!baseURL || origin !== new URL(baseURL).origin)) {
     return Response.json({ error: "Manage saved reports from the MarketPilot AI app." }, { status: 403 });
   }

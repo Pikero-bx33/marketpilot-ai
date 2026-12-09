@@ -44,8 +44,8 @@ function PasswordField({ signup, confirmation = false }: { signup: boolean; conf
 }
 
 export default function AccountForm({
-  signup = false, notice, showRecoveryLinks = false,
-}: { signup?: boolean; notice?: string; showRecoveryLinks?: boolean }) {
+  signup = false, notice, showRecoveryLinks = false, requireEmailVerification = true,
+}: { signup?: boolean; notice?: string; showRecoveryLinks?: boolean; requireEmailVerification?: boolean }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -74,12 +74,17 @@ export default function AccountForm({
         const verificationMessage = showRecoveryLinks
           ? "Verify your email before signing in. You can resend the verification email below."
           : "Verify your email before signing in.";
-        setError(response.status >= 500 ? "Accounts are unavailable right now. Try again." :
-          result?.code === "EMAIL_NOT_VERIFIED" ? verificationMessage :
+        if (result?.code === "EMAIL_DELIVERY_UNAVAILABLE" && signup) {
+          setError("Sign-up is paused because verification emails are unavailable. Try again later.");
+        } else if (result?.code === "EMAIL_NOT_VERIFIED") {
+          setError(verificationMessage);
+        } else {
+          setError(response.status >= 500 ? "Accounts are unavailable right now. Try again." :
             result?.message || (signup ? "Check your sign-up details." : "Check your email and password."));
+        }
         return;
       }
-      window.location.replace(signup ? "/resend-verification" : "/");
+      window.location.replace(signup && requireEmailVerification ? "/resend-verification" : "/");
     } catch {
       setError("Accounts are unavailable right now. Try again.");
     } finally {
@@ -90,7 +95,10 @@ export default function AccountForm({
   return (
     <section className="research account">
       <h1>{signup ? "Sign up" : "Sign in"}</h1>
-      <p className="intro">{signup ? "Create your MarketPilot AI account." : "Sign in to MarketPilot AI."}</p>
+      <p className="intro">
+        {signup ? (requireEmailVerification ? "Create your account and verify your email before signing in." :
+          "Create your MarketPilot AI account to get started.") : "Sign in to MarketPilot AI."}
+      </p>
       {notice && <p className="intro" role="status">{notice}</p>}
       <form className="surface merchant-form" method="post" onSubmit={submit}>
         {signup && (

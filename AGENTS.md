@@ -29,7 +29,7 @@ MarketPilot AI is a mobile-first sales acquisition app for the owner's portfolio
 
 ## Accounts and access
 
-- Require a verified account for the app, including **Try the demo**. Sign-in, sign-up, email verification, password recovery, the privacy notice, and Better Auth's authentication endpoints are public entry points.
+- Require a signed-in account for the app, including **Try the demo**. Require verified email by default. The server setting `AUTH_REQUIRE_EMAIL_VERIFICATION=false` allows unverified accounts to sign in. Sign-in, sign-up, email verification, password recovery, the privacy notice, and Better Auth's authentication endpoints are public entry points.
 - Verify sessions on the server for private pages, API routes, and server actions. Client state and navigation visibility are only presentation controls.
 - Authenticate the signup Cron endpoint with `CRON_SECRET` before connecting to MongoDB or Notion.
 - Derive saved report ownership from the verified session. Scope lists, reads, and deletions to that account, and leave legacy reports without an owner unavailable.

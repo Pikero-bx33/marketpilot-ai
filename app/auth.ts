@@ -22,7 +22,12 @@ const signup = z.object({
   path: ["passwordConfirmation"],
 });
 
+export function isEmailVerificationRequired() {
+  return process.env.AUTH_REQUIRE_EMAIL_VERIFICATION?.trim() !== "false";
+}
+
 function createAuth(client: NonNullable<ReturnType<typeof getMongoClient>>, secret: string, baseURL: string) {
+  const requireEmailVerification = isEmailVerificationRequired();
   return betterAuth({
     appName: "MarketPilot AI",
     baseURL,
@@ -31,13 +36,13 @@ function createAuth(client: NonNullable<ReturnType<typeof getMongoClient>>, secr
     logger: { disabled: true },
     emailAndPassword: {
       enabled: true,
-      requireEmailVerification: true,
+      requireEmailVerification,
       resetPasswordTokenExpiresIn: 3600,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, token }) => queueAuthEmail("reset", user.email, token, baseURL),
     },
     emailVerification: {
-      sendOnSignUp: true,
+      sendOnSignUp: requireEmailVerification,
       autoSignInAfterVerification: false,
       expiresIn: 3600,
       sendVerificationEmail: async ({ user, token }) => queueAuthEmail("verification", user.email, token, baseURL),
@@ -56,8 +61,13 @@ function createAuth(client: NonNullable<ReturnType<typeof getMongoClient>>, secr
     },
     hooks: {
       before: createAuthMiddleware(async (context) => {
-        if (["/sign-up/email", "/send-verification-email", "/request-password-reset"].includes(context.path) && !hasAuthEmailSender()) {
-          throw new APIError("SERVICE_UNAVAILABLE", { message: "Email delivery is unavailable right now. Try again later." });
+        const needsSender = context.path === "/send-verification-email" || context.path === "/request-password-reset" ||
+          (context.path === "/sign-up/email" && requireEmailVerification);
+        if (needsSender && !hasAuthEmailSender()) {
+          throw new APIError("SERVICE_UNAVAILABLE", {
+            code: "EMAIL_DELIVERY_UNAVAILABLE",
+            message: "Email delivery is unavailable right now. Try again later.",
+          });
         }
         if (context.path !== "/sign-up/email") return;
         const parsed = signup.safeParse(context.body);
@@ -87,10 +97,18 @@ function createAuth(client: NonNullable<ReturnType<typeof getMongoClient>>, secr
 
 let auth: ReturnType<typeof createAuth> | undefined;
 
+export function getAuthBaseURL() {
+  const configuredURL = process.env.BETTER_AUTH_URL?.trim();
+  if (configuredURL) return configuredURL;
+
+  const previewHost = process.env.VERCEL_URL?.trim();
+  return process.env.VERCEL_ENV === "preview" && previewHost ? `https://${previewHost}` : undefined;
+}
+
 export function getAuth() {
   if (auth) return auth;
   const secret = process.env.BETTER_AUTH_SECRET?.trim();
-  const baseURL = process.env.BETTER_AUTH_URL?.trim();
+  const baseURL = getAuthBaseURL();
   if (!secret || secret.length < 32 || !baseURL) return null;
   const client = getMongoClient();
   if (!client) return null;

@@ -43,7 +43,7 @@ function subscribeToHash(callback: () => void) {
   return () => window.removeEventListener("hashchange", callback);
 }
 
-export default function AccountRecoveryForm({ mode }: { mode: keyof typeof forms }) {
+export default function AccountRecoveryForm({ mode, canSendEmail = false }: { mode: keyof typeof forms; canSendEmail?: boolean }) {
   const form = forms[mode];
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -102,9 +102,11 @@ export default function AccountRecoveryForm({ mode }: { mode: keyof typeof forms
       {badLink ? (
         <p className="intro" role="alert">
           This link is invalid or has expired.{" "}
-          <Link href={mode === "verify" ? "/resend-verification" : "/forgot-password"}>
-            {mode === "verify" ? "Request a new verification link" : "Request a new password reset link"}
-          </Link>.
+          {canSendEmail ? (
+            <><Link href={mode === "verify" ? "/resend-verification" : "/forgot-password"}>
+              {mode === "verify" ? "Request a new verification link" : "Request a new password reset link"}
+            </Link>.</>
+          ) : "Email delivery is currently unavailable."}
         </p>
       ) : (
         <>

@@ -21,7 +21,8 @@ Set these server-side variables in `.env.local` and restart the dev server after
 | --- | --- |
 | `MONGODB_URI` | Required for accounts and sessions. Use a connection string with the application database name. |
 | `BETTER_AUTH_SECRET` | Required for signing session cookies. Generate a secret with `openssl rand -base64 32`. |
-| `BETTER_AUTH_URL` | Required app origin. Use `http://127.0.0.1:3000` for the default development server. |
+| `BETTER_AUTH_URL` | App origin. Use `http://127.0.0.1:3000` locally. In Vercel Preview, it defaults to `https://${VERCEL_URL}` when unset. |
+| `AUTH_REQUIRE_EMAIL_VERIFICATION` | Defaults to required. Set to `false` on the server to allow signup and sign-in without a verified email, including when a sender is unavailable. |
 | `RESEND_API_KEY` | Server-side Resend sending key for verification and password reset emails. |
 | `AUTH_EMAIL_FROM` | Sender address on a domain verified in Resend, such as `MarketPilot AI <accounts@your-domain.example>`. |
 | `PRIVACY_CONTACT_EMAIL` | Monitored contact address for privacy requests, shown in the public notice. |

@@ -654,9 +654,17 @@ The live readback showed that Notion drops seconds and milliseconds from Signup 
 
 The local checks used synthetic accounts in a temporary MongoDB database and a local capture of Resend requests. Real inbox delivery and Vercel Preview checks remain pending. No production deployment was made.
 
+### Preview without an email sender
+
+Set the server-side variable `AUTH_REQUIRE_EMAIL_VERIFICATION=false` for the Preview environment and redeploy Preview. This allows password signup and sign-in without `RESEND_API_KEY` or `AUTH_EMAIL_FROM`. Signup opens the app, and Better Auth keeps `emailVerified` false until the address is actually verified. The app still requires a valid session. Resend and password reset require a sender, and their links stay hidden without one.
+
+Verification is required when the setting is unset, `true`, or any value other than `false`. In that mode, signup requires a configured sender and unverified accounts are denied sign-in and private access, even if they already have a session from optional mode. Keep the default for production pending Preview review.
+
+Local Chromium checks on the production build passed in all three configurations. With `false` and no sender, a new account signed up, opened the app, signed out, and signed in again with `emailVerified` still false. With the default and no sender, signup returned HTTP 503 with the delivery message, unverified sign-in returned HTTP 403, and the private API rejected the prior unverified session. With `true` and a local email capture service, signup and email verification worked, and sign-in succeeded after verification. Lint and build passed. Preview and production were left for review.
+
 ### Vercel Preview checklist
 
-- [ ] Use a Preview deployment and a separate test MongoDB database. Set `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `RESEND_API_KEY`, `AUTH_EMAIL_FROM`, and `PRIVACY_CONTACT_EMAIL` for Preview. Use the exact HTTPS preview origin for `BETTER_AUTH_URL`. Use a scoped OpenAI key if testing live research. [Vercel Preview environments](https://vercel.com/academy/svelte-on-vercel/preview-deployments)
+- [ ] Use a Preview deployment and a separate test MongoDB database. Set `MONGODB_URI`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `AUTH_EMAIL_FROM`, and `PRIVACY_CONTACT_EMAIL` for Preview. With Vercel system variables enabled, leave `BETTER_AUTH_URL` unset to use the generated HTTPS deployment URL. Open that deployment URL in the browser so the origin matches. Use a scoped OpenAI key if testing live research. [Vercel system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables)
 - [ ] Confirm real delivery to a test inbox for signup, resend, and reset. Follow the links on the Preview origin with an authorized account if Preview protection applies. Test an existing unverified account, a rejected unverified login, and an expired link with its recovery action. [Vercel Preview access](https://vercel.com/docs/deployments/sharing-deployments)
 - [ ] Confirm the reset request gives the same response for known and unknown addresses. Verify that the new password works, the old one fails, and any prior sessions were revoked.
 - [ ] Confirm a saved live report opens after refresh under the verified owner and check the privacy notice on mobile.

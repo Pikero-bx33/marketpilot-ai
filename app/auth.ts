@@ -3,6 +3,7 @@ import "server-only";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
+import type { MongoClient } from "mongodb";
 import { z } from "zod";
 import { jobFunctions } from "./account-fields";
 import { authUserCollection } from "./auth-collections";
@@ -26,7 +27,7 @@ export function isEmailVerificationRequired() {
   return process.env.AUTH_REQUIRE_EMAIL_VERIFICATION?.trim() !== "false";
 }
 
-function createAuth(client: NonNullable<ReturnType<typeof getMongoClient>>, secret: string, baseURL: string) {
+function createAuth(client: MongoClient, secret: string, baseURL: string) {
   const requireEmailVerification = isEmailVerificationRequired();
   return betterAuth({
     appName: "MarketPilot AI",
@@ -105,14 +106,14 @@ export function getAuthBaseURL() {
   return process.env.VERCEL_ENV === "preview" && previewHost ? `https://${previewHost}` : undefined;
 }
 
-export function getAuth() {
+export async function getAuth() {
   if (auth) return auth;
   const secret = process.env.BETTER_AUTH_SECRET?.trim();
   const baseURL = getAuthBaseURL();
   if (!secret || secret.length < 32 || !baseURL) return null;
-  const client = getMongoClient();
+  const client = await getMongoClient();
   if (!client) return null;
 
-  auth = createAuth(client, secret, baseURL);
+  auth ??= createAuth(client, secret, baseURL);
   return auth;
 }

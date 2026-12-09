@@ -64,8 +64,8 @@ type SavedReportSummary = {
   report: Pick<LiveReport, "merchantName" | "researchedAt">;
 };
 
-function collection() {
-  const client = getMongoClient();
+async function collection() {
+  const client = await getMongoClient();
   if (!client) throw new Error("Saved report storage is unavailable.");
   return client.db().collection<SavedReport>("marketpilot_saved_reports");
 }
@@ -73,7 +73,7 @@ function collection() {
 export async function saveReport(userId: string, report: LiveReport) {
   const _id = createHash("sha256").update(JSON.stringify([userId, report])).digest("hex");
   const ownedReport = { _id, userId };
-  const reports = collection();
+  const reports = await collection();
   try {
     await reports.updateOne(ownedReport, { $setOnInsert: { report } }, { upsert: true });
   } catch (error) {
@@ -85,7 +85,8 @@ export async function saveReport(userId: string, report: LiveReport) {
 }
 
 export async function listSavedReports(userId: string) {
-  return collection().find<SavedReportSummary>({ userId }, {
+  const reports = await collection();
+  return reports.find<SavedReportSummary>({ userId }, {
     projection: { "report.merchantName": 1, "report.researchedAt": 1 },
   }).sort({ "report.researchedAt": -1, _id: 1 }).toArray();
 }
@@ -93,10 +94,12 @@ export async function listSavedReports(userId: string) {
 export async function findSavedReport(userId: string, id: string) {
   if (!savedReportIdSchema.safeParse(id).success) return null;
 
-  const saved = await collection().findOne({ _id: id, userId });
+  const reports = await collection();
+  const saved = await reports.findOne({ _id: id, userId });
   return saved ? reportSnapshotSchema.parse(saved.report) : null;
 }
 
 export async function deleteSavedReport(userId: string, id: string) {
-  return (await collection().deleteOne({ _id: id, userId })).deletedCount === 1;
+  const reports = await collection();
+  return (await reports.deleteOne({ _id: id, userId })).deletedCount === 1;
 }

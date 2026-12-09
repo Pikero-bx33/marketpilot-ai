@@ -6,7 +6,7 @@ import { cache } from "react";
 import { getAuth, isEmailVerificationRequired } from "./auth";
 
 export async function verifySession(requestHeaders: Headers) {
-  const auth = getAuth();
+  const auth = await getAuth();
   const session = await auth?.api.getSession({ headers: requestHeaders });
   if (!session || (isEmailVerificationRequired() && !session.user.emailVerified)) return null;
   return session;

@@ -10,10 +10,10 @@ export async function POST(request: Request) {
   const parsed = input.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "invalid_link" }, { status: 400 });
 
-  const auth = getAuth();
-  if (!auth) return Response.json({ error: "unavailable" }, { status: 503 });
-
   try {
+    const auth = await getAuth();
+    if (!auth) return Response.json({ error: "unavailable" }, { status: 503 });
+
     const result = await auth.api.verifyEmail({ query: parsed.data, headers: request.headers, asResponse: true });
     if (result.ok) return Response.json({ verified: true });
     if (result.status < 500) return Response.json({ error: "invalid_link" }, { status: 400 });

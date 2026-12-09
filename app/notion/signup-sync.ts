@@ -150,7 +150,7 @@ export async function syncSignups() {
   let db: Db | undefined;
   let failure: { error: string; notionStatus?: number } | undefined;
   try {
-    db = getMongoClient()?.db();
+    db = (await getMongoClient())?.db();
     if (!db) return { status: "configuration_missing", ...stats };
     ownsLock = await acquireLock(db, lockToken);
     if (!ownsLock) return { status: "already_running", ...stats };

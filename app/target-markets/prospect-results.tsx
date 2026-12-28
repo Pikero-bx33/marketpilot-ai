@@ -27,6 +27,9 @@ export default function ProspectResults({ result, countryName, searchId, onResea
       {result.status === "loading" && <p className="small-note" role="status">Checking seller profiles and ratings on priority marketplaces…</p>}
       {result.status === "error" && <p className="field-error" role="alert">{result.message}</p>}
       {result.status === "complete" && <>
+        {result.spendingLimitReached && <p className="field-error" role="alert">
+          MarketPilot reached its AI spending limit. The seller search is incomplete. Previously checked sellers show the date of their last review.
+        </p>}
         {result.platforms && <p className="small-note">Top 5 per marketplace among sellers found, ranked by seller rating, then review count. Sellers with review counts only appear after rated sellers.</p>}
         {(result.platforms ?? [""]).filter(platform => !platform || result.prospects.some(p => p.platform === platform)).map(platform => (
           <section key={platform} className={platform ? "card-divider" : undefined}>

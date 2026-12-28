@@ -14,6 +14,7 @@ import {
   type TargetMarket,
 } from "../../market-research";
 import { researchWeb } from "../../web-research";
+import { createResearchStatus, spendingLimitResponse } from "../../research-failure";
 
 export const maxDuration = 120;
 
@@ -93,6 +94,7 @@ function normalizedHostname(url: string) {
 async function researchCountry(
   category: CatalogueCategory, code: string, apiKey: string, currentYear: number, signal: AbortSignal,
   sources: Map<string, Promise<SourceDocument | null>>,
+  status: ReturnType<typeof createResearchStatus>,
 ): Promise<TargetMarket> {
   const firstYear = currentYear - 3;
   const country = marketCountryNames.get(code) ?? code;
@@ -112,7 +114,7 @@ async function researchCountry(
       schema: marketResearchSchema.omit({ channels: true }),
       formatName: "target_market_research",
       maxOutputTokens: 3300,
-    }).catch(() => null),
+    }).catch(status.onFailure),
     researchWeb({
       ...options,
       instructions: channelInstructions,
@@ -124,7 +126,7 @@ async function researchCountry(
       schema: marketResearchSchema.pick({ channels: true }),
       formatName: "target_market_channels",
       maxOutputTokens: 8500,
-    }).catch(() => null),
+    }).catch(status.onFailure),
   ]);
   if (!research && !distribution && !references.channels.length) throw new Error("No completed country research.");
   const rejectedDemand: TargetMarket["rejectedDemand"] = [];
@@ -146,7 +148,9 @@ async function researchCountry(
       demandCandidates.push(entry);
     }
   }
-  const demandSignals = await verifyMarketDemand({ signals: demandCandidates, category: input.category, country, apiKey, signal, sources });
+  const demandSignals = await verifyMarketDemand({
+    signals: demandCandidates, category: input.category, country, apiKey, signal, sources, onFailure: status.onFailure,
+  });
   for (const entry of demandCandidates) {
     if (!demandSignals.some(item => item.value === entry.value && item.amount === entry.amount)) {
       rejectedDemand.push({ value: `${entry.amount} · The source or its context could not be verified.`, sourceUrls: entry.sourceUrls });
@@ -209,11 +213,13 @@ export async function POST(request: Request) {
   const { category, countries } = input.data;
   const researchedAt = new Date();
   const sources = new Map<string, Promise<SourceDocument | null>>();
+  const status = createResearchStatus();
   try {
     const results = await Promise.allSettled(countries.map((code) =>
-      researchCountry(category, code, apiKey, researchedAt.getUTCFullYear(), request.signal, sources),
+      researchCountry(category, code, apiKey, researchedAt.getUTCFullYear(), request.signal, sources, status),
     ));
     if (results.every(({ status }) => status === "rejected")) {
+      if (status.spendingLimitReached) return spendingLimitResponse();
       return Response.json({ error: "Market research did not return a completed result with web sources. Try again." }, { status: 502 });
     }
 
@@ -222,6 +228,7 @@ export async function POST(request: Request) {
     });
 
     const report: MarketResearchReport = {
+      spendingLimitReached: status.spendingLimitReached,
       category,
       researchedAt: researchedAt.toISOString(),
       markets,

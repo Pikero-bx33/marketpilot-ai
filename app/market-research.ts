@@ -49,6 +49,7 @@ export type MarketRecommendation = {
 };
 
 export type MarketResearchReport = {
+  spendingLimitReached?: boolean;
   category: CatalogueCategory;
   researchedAt: string;
   markets: TargetMarket[];

@@ -26,7 +26,8 @@ const instructions = [
   "For a purchase claim require recorded sales or completed purchases. Surveys about intentions, rankings, projections, exports, traffic, marketplace offers and related categories do not establish purchases. A published measurement for a past period can qualify when it represents realized sales. If the source labels the number as a broader category or the passage is ambiguous, mark the relevant fields false. Never mark a claim supported merely because the number occurs.",
 ].join("\n");
 
-export async function verifyMarketDemand({ signals, category, country, apiKey, signal, sources }: {
+export async function verifyMarketDemand({ signals, category, country, apiKey, signal, sources, onFailure }: {
+  onFailure: (error: unknown) => void;
   signals: DemandSignal[];
   category: string;
   country: string;
@@ -85,7 +86,8 @@ export async function verifyMarketDemand({ signals, category, country, apiKey, s
       }
     });
     return [...accepted.values()];
-  } catch {
+  } catch (error) {
+    onFailure(error);
     return [];
   }
 }

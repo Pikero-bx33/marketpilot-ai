@@ -93,6 +93,9 @@ export default function LiveMerchantReport({ report, titleRef, onBack, backHref,
       )}
       notice={
         <section className="surface match-notice" aria-labelledby="merchant-match">
+          {report.spendingLimitReached && <p className="field-error" role="alert">
+            MarketPilot reached its AI spending limit. The search for recent news and past online sales is incomplete.
+          </p>}
           <h2 id="merchant-match">
             {matched ? "Merchant match" : match === "Ambiguous" ? "Merchant match is ambiguous" : "Merchant match is unverified"}
           </h2>

@@ -7,6 +7,7 @@ import { fillFrenchRegistryGaps } from "../../french-company-register";
 import { frenchMarketplaceGuide } from "../../french-marketplaces";
 import { europeanMarketplaceGuide, marketplaceNetworks, priorityChannels } from "../../european-marketplaces";
 import { researchWeb, sourceKey } from "../../web-research";
+import { createResearchStatus, researchFailure } from "../../research-failure";
 
 const instructions = [
   "Research one merchant for a fictional dropshipping offer.",
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
       input: JSON.stringify({ ...input.data, searchName: merchantKey(input.data.name), today: now.toISOString().slice(0, 10) }),
       signal: request.signal,
     };
+    const status = createResearchStatus();
     const [research, timeline] = await Promise.all([
       researchWeb({
         ...options,
@@ -87,7 +89,7 @@ export async function POST(request: Request) {
         formatName: "merchant_timeline",
         maxOutputTokens: 2000,
         timeout: 40_000,
-      }).catch(() => null),
+      }).catch(status.onFailure),
     ]);
     if (!research) {
       return Response.json({ error: "Live research did not return a completed report with web sources. Try again or refine the merchant details." }, { status: 502 });
@@ -132,6 +134,7 @@ export async function POST(request: Request) {
       return store ? [store] : [];
     }) : [];
     const report: LiveReport = {
+      spendingLimitReached: status.spendingLimitReached,
       merchantName: input.data.name,
       researchedAt: new Date().toISOString(),
       match,
@@ -175,7 +178,7 @@ export async function POST(request: Request) {
       };
     }
     return Response.json({ report });
-  } catch {
-    return Response.json({ error: "Live research could not be completed. Try again or check the merchant details." }, { status: 502 });
+  } catch (error) {
+    return researchFailure(error, "Live research could not be completed. Try again or check the merchant details.");
   }
 }

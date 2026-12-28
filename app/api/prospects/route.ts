@@ -6,6 +6,7 @@ import { sellerProspect, supportedFeedback, topSellers } from "../../prospect-ra
 import { readMarketSource } from "../../market-source";
 import { prospectInput, prospectResearchSchema, type Prospect, type ProspectReport } from "../../prospects";
 import { researchWeb } from "../../web-research";
+import { createResearchStatus, spendingLimitResponse } from "../../research-failure";
 
 export const maxDuration = 90;
 
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
 
   const { category, country } = input.data;
   const platforms = prospectPlatforms(category, country);
+  const status = createResearchStatus();
   const batches = [];
   for (let i = 0; i < platforms.length; i += 3) batches.push(platforms.slice(i, i + 3));
   const results = await Promise.all(batches.map(async domains => {
@@ -58,7 +60,7 @@ export async function POST(request: Request) {
         country: marketCountryNames.get(country), domains,
       }),
       schema: prospectResearchSchema, formatName: "marketplace_sellers", maxOutputTokens: 8500,
-    }).catch(() => null);
+    }).catch(status.onFailure);
     if (!research) return { incomplete: domains, sellers: [] };
     const sources = new Set(research.sources);
     const sellers = research.result.merchants.flatMap(candidate => {
@@ -81,10 +83,12 @@ export async function POST(request: Request) {
   const reviewed = reviewedSellers(country, category).filter(item =>
     !live.some(seller => seller.platform === item.platform && seller.name.toLowerCase() === item.name.toLowerCase()));
   const report: ProspectReport = {
+    spendingLimitReached: status.spendingLimitReached,
     platforms, incomplete: results.flatMap(result => result.incomplete),
     prospects: topSellers(platforms, [...live, ...reviewed]),
   };
   if (report.incomplete.length === platforms.length && !report.prospects.length) {
+    if (status.spendingLimitReached) return spendingLimitResponse();
     return Response.json({ error: "Prospect research could not be completed. Try again." }, { status: 502 });
   }
   return Response.json(report);

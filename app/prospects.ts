@@ -37,6 +37,7 @@ export type Prospect = {
 };
 
 export type ProspectReport = {
+  spendingLimitReached?: boolean;
   prospects: Prospect[];
   platforms: string[];
   incomplete: string[];

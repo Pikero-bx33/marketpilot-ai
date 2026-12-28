@@ -5,6 +5,7 @@ import { z } from "zod";
 import { catalogueFitInstructions } from "../../dropshipping-catalogue";
 import { marketplaceEvidence, markets, merchant, qualification, savedCatalogueFit, type GeneratedReport } from "../../merchant-evidence";
 import { getResearchModel } from "../../research-model";
+import { researchFailure } from "../../research-failure";
 
 const evidenceById = new Map(marketplaceEvidence.map((finding) => [finding.id, finding]));
 const sourceIds = [
@@ -96,10 +97,7 @@ export async function POST(request: Request) {
       discoveryQuestion,
     };
     return Response.json({ report: result });
-  } catch {
-    return Response.json(
-      { error: "The AI report could not be generated. Try again or run the sample report." },
-      { status: 502 },
-    );
+  } catch (error) {
+    return researchFailure(error, "The AI report could not be generated. Try again or run the sample report.");
   }
 }

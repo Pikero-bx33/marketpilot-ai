@@ -13,6 +13,7 @@ const catalogueFit = qualification.shape.catalogueFit.extend({
 });
 
 export const reportSnapshotSchema = liveReportSchema.extend({
+  spendingLimitReached: z.boolean().optional(),
   findings: z.array(citedText),
   news: liveReportSchema.shape.news.default([]),
   groupTurnover: liveReportSchema.shape.groupTurnover.default(null),

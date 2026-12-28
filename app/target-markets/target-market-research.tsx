@@ -78,7 +78,7 @@ function MarketSearch({ countryOptions, initialSnapshot, initialSearchId }: {
       if (request.signal.aborted) return;
       if (response.ok && result.prospects) {
         const shortlist = { country, status: "complete", prospects: result.prospects,
-          platforms: result.platforms, incomplete: result.incomplete } as const;
+          platforms: result.platforms, incomplete: result.incomplete, spendingLimitReached: result.spendingLimitReached } as const;
         setProspectSearch(shortlist);
         showSnapshot({ ...current, shortlist });
       } else {
@@ -145,6 +145,9 @@ function MarketSearch({ countryOptions, initialSnapshot, initialSearchId }: {
           </div>
         </header>
 
+        {report.spendingLimitReached && <p className="field-error" role="alert">
+          MarketPilot reached its AI spending limit. This report is incomplete and may include previously checked sources.
+        </p>}
         <section className="recommendation" aria-labelledby="market-recommendation">
           <p className="section-label">Merchant discovery priority</p>
           <h2 id="market-recommendation">

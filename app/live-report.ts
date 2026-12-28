@@ -58,6 +58,7 @@ export const liveReportSchema = z.object({
 export type CitedText = z.infer<typeof citedText>;
 type ResearchedReport = z.infer<typeof liveReportSchema>;
 export type LiveReport = Omit<ResearchedReport, "qualification" | "history" | "findings"> & {
+  spendingLimitReached?: boolean;
   findings: CitedText[];
   merchantName: string;
   researchedAt: string;

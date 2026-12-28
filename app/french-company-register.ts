@@ -36,7 +36,6 @@ export async function fillFrenchRegistryGaps(report: LiveReport, signal: AbortSi
   const { identity, qualification } = report;
   if (report.match !== "Matched" || !identity.legalName || !identity.registrationNumber) return;
   if (identity.country && legalNameKey(identity.country.value) !== "FRANCE") return;
-  if (identity.founded && qualification.turnover) return;
   if (/\bSIRET\b/i.test(identity.registrationNumber.value) && !/\bSIREN\b/i.test(identity.registrationNumber.value)) return;
 
   const siren = readSiren(identity.registrationNumber.value);
@@ -59,28 +58,31 @@ export async function fillFrenchRegistryGaps(report: LiveReport, signal: AbortSi
     if (!legalName || legalNameKey(legalName) !== legalNameKey(identity.legalName.value)) return;
 
     const sourceUrls = [query.href];
-    if (!identity.founded && typeof created === "string" && /^\d{4}-\d{2}-\d{2}$/.test(created)) {
+    identity.legalName = { value: legalName, sourceUrls };
+    identity.country = { value: "France", sourceUrls };
+    if (typeof created === "string" && /^\d{4}-\d{2}-\d{2}$/.test(created)) {
       const date = new Date(created);
       if (Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === created && date <= new Date()) {
-        identity.founded = { value: dateFormat.format(date), sourceUrls };
+        identity.founded = { value: created === "1900-01-01"
+          ? "1 January 1900 · Registry date, exact founding date uncertain"
+          : dateFormat.format(date), sourceUrls };
       }
     }
 
-    if (!qualification.turnover) {
-      const years = financialYears.safeParse(finances);
-      if (!years.success) return;
-      for (const year of Object.keys(years.data).sort().reverse()) {
-        if (!/^(?:19|20)\d{2}$/.test(year) || Number(year) > new Date().getUTCFullYear()) continue;
-        const account = filedTurnover.safeParse(years.data[year]);
-        if (!account.success) continue;
-        qualification.turnover = {
-          value: `${euros.format(account.data.ca)} · FY ${year}`,
-          status: "Evidenced",
-          sourceUrls,
-        };
-        break;
-      }
+    const years = financialYears.safeParse(finances);
+    if (!years.success) return siren;
+    for (const year of Object.keys(years.data).sort().reverse()) {
+      if (!/^(?:19|20)\d{2}$/.test(year) || Number(year) > new Date().getUTCFullYear()) continue;
+      const account = filedTurnover.safeParse(years.data[year]);
+      if (!account.success) continue;
+      qualification.turnover = {
+        value: `${euros.format(account.data.ca)} · FY ${year}`,
+        status: "Evidenced",
+        sourceUrls,
+      };
+      break;
     }
+    return siren;
   } catch {
     // Keep the search report usable if the public register is unavailable.
   }

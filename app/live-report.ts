@@ -24,6 +24,8 @@ const catalogueAssessment = z.object({
   noOverlapEvidence: citedText.nullable(),
 });
 
+export const merchantKey = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
 export const liveReportSchema = z.object({
   match: z.enum(["Matched", "Ambiguous", "Unverified"]),
   matchEvidence: citedText.nullable(),
@@ -43,12 +45,20 @@ export const liveReportSchema = z.object({
     supplierInterest: qualificationFinding.nullable(),
   }),
   markets: z.array(citedText),
-  findings: z.array(citedText),
+  findings: z.array(citedText.extend({
+    countryCode: z.string(),
+    seller: z.string(),
+    kind: z.enum(["Seller profile", "Brand store"]),
+  })),
+  news: z.array(citedText.extend({ date: z.string() })),
+  groupTurnover: citedText.nullable(),
+  history: citedText.extend({ date: z.string() }).nullable(),
 });
 
 export type CitedText = z.infer<typeof citedText>;
 type ResearchedReport = z.infer<typeof liveReportSchema>;
-export type LiveReport = Omit<ResearchedReport, "qualification"> & {
+export type LiveReport = Omit<ResearchedReport, "qualification" | "history" | "findings"> & {
+  findings: CitedText[];
   merchantName: string;
   researchedAt: string;
   qualification: Omit<ResearchedReport["qualification"], "catalogueFit"> & { catalogueFit: CatalogueFit };

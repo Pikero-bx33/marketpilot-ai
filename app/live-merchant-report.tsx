@@ -16,7 +16,7 @@ const liveQualificationLabels = {
   onlineSelling: "Online selling",
   catalogueFit: dropshippingCatalogue.criterion,
   sellingDuration: "Online selling for at least 2 years",
-  turnover: "Reported turnover",
+  turnover: "Legal entity turnover",
   transactions: "Country-level transaction history",
   integrationCapacity: "Integration capacity",
   supplierInterest: "Willingness to test a supplier",
@@ -58,7 +58,9 @@ export default function LiveMerchantReport({ report, titleRef, onBack, backHref,
     "Not met": "The cited assortment falls outside the eligible dropshipping categories.",
     Unknown: "The evidence is insufficient to assess the merchant’s assortment against the dropshipping catalogue.",
   }[catalogueFit.status];
-  const gaps = Object.entries(liveQualificationLabels).filter(([field]) =>
+  const labels = { ...liveQualificationLabels, turnover: identity.country?.value.toLowerCase() === "france"
+    ? "French entity turnover" : liveQualificationLabels.turnover };
+  const gaps = Object.entries(labels).filter(([field]) =>
     field !== "catalogueFit" && !qualification[field as keyof typeof qualification],
   ).map(([, label]) => label);
   const nextAction = catalogueFit.status === "Not met"
@@ -111,7 +113,7 @@ export default function LiveMerchantReport({ report, titleRef, onBack, backHref,
           <section aria-labelledby="qualification">
             <h2 id="qualification">Qualification</h2>
             <dl className="data-rows">
-              {Object.entries(liveQualificationLabels).map(([field, label]) => {
+              {Object.entries(labels).map(([field, label]) => {
                 if (field === "catalogueFit") return <CatalogueFitRow key={field} fit={catalogueFit} />;
                 const finding = qualification[field as keyof Omit<typeof qualification, "catalogueFit">];
                 return (
@@ -129,6 +131,10 @@ export default function LiveMerchantReport({ report, titleRef, onBack, backHref,
                   </div>
                 );
               })}
+              {report.groupTurnover && <div className="live-data-row">
+                <dt>Group turnover</dt>
+                <dd><p>{report.groupTurnover.value}</p><ReportCitations urls={report.groupTurnover.sourceUrls} /></dd>
+              </div>}
             </dl>
           </section>
 
@@ -155,12 +161,17 @@ export default function LiveMerchantReport({ report, titleRef, onBack, backHref,
         <>
           <section aria-labelledby="marketplace-evidence">
             <h2 id="marketplace-evidence">Marketplace evidence</h2>
-            <Findings entries={report.findings} />
+            {report.findings.length ? <Findings entries={report.findings} /> :
+              <p className="small-note">No verified French or EU storefront found.</p>}
           </section>
 
           <section className="card-divider" aria-labelledby="markets">
             <h2 id="markets">Markets with evidence</h2>
             <Findings entries={report.markets} />
+          </section>
+          <section className="card-divider" aria-labelledby="recent-news">
+            <h2 id="recent-news">Recent news</h2>
+            <Findings entries={report.news} />
           </section>
         </>
       }

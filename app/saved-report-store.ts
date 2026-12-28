@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { MongoServerError } from "mongodb";
 import { z } from "zod";
 import { assessCatalogueFit } from "./dropshipping-catalogue";
-import { liveReportSchema, type LiveReport } from "./live-report";
+import { citedText, liveReportSchema, type LiveReport } from "./live-report";
 import { getMongoClient } from "./mongodb";
 
 const qualification = liveReportSchema.shape.qualification;
@@ -13,16 +13,21 @@ const catalogueFit = qualification.shape.catalogueFit.extend({
 });
 
 export const reportSnapshotSchema = liveReportSchema.extend({
+  findings: z.array(citedText),
+  news: liveReportSchema.shape.news.default([]),
+  groupTurnover: liveReportSchema.shape.groupTurnover.default(null),
   merchantName: z.string().min(1).max(160).refine((name) => name.trim().length > 0),
   researchedAt: z.iso.datetime(),
   qualification: qualification.extend({ catalogueFit }),
-}).superRefine((report, context) => {
+}).omit({ history: true }).superRefine((report, context) => {
   const { catalogueFit, ...otherQualification } = report.qualification;
   const merchantFindings = [
     ...Object.values(report.identity),
     ...Object.values(otherQualification),
     ...report.markets,
     ...report.findings,
+    ...report.news,
+    report.groupTurnover,
     ...catalogueFit.matches,
     catalogueFit.noOverlapEvidence,
   ];

@@ -26,6 +26,7 @@ type WebResearchOptions<Schema extends z.ZodType> = {
   maxOutputTokens: number;
   timeout: number;
   signal: AbortSignal;
+  country?: string;
 };
 
 export async function researchWeb<Schema extends z.ZodType>(options: WebResearchOptions<Schema>) {
@@ -35,7 +36,7 @@ export async function researchWeb<Schema extends z.ZodType>(options: WebResearch
     reasoning: { effort: "low" },
     instructions: options.instructions,
     input: options.input,
-    tools: [{ type: "web_search", search_context_size: "medium", user_location: { type: "approximate" } }],
+    tools: [{ type: "web_search", search_context_size: "medium", user_location: { type: "approximate", country: options.country } }],
     tool_choice: "required",
     include: ["web_search_call.action.sources"],
     text: { format: zodTextFormat(options.schema, options.formatName) },

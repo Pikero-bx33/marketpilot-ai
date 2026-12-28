@@ -55,7 +55,10 @@ export default function AppNavigation({ signedIn }: { signedIn: boolean }) {
         Menu
       </button>}
       {signedIn && <nav id="app-nav" className="app-nav" aria-label="Main navigation" data-open={open}>
-        {links.map(({ href, label, color }) => (
+        {links.map(({ href, label, color }) => href === "/" && pathname === "/" ? (
+          // Reset the report held in client state when the URL is already the home page.
+          <a key={href} href={href} className="app-nav-link" data-color={color} aria-current="page">{label}</a>
+        ) : (
           <Link
             key={href}
             href={href}

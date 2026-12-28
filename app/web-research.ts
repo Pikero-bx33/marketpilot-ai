@@ -70,5 +70,5 @@ export async function researchWeb<Schema extends z.ZodType>(options: WebResearch
     return { ...finding, value, sourceUrls: [...sourceUrls] };
   }
 
-  return { result, verify };
+  return { result, verify, sources: [...sources.values()] };
 }

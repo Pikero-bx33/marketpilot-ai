@@ -6,6 +6,16 @@ import { numericDemandPassages } from "../app/market-demand.ts";
 const sell = JSON.parse(readFileSync(new URL("./fixtures/sell-market-demand.json", import.meta.url), "utf8"));
 const claim = { amount: sell.supportedAmount, period: sell.period, measure: "spending" };
 
+test("French DIY figures distinguish billions from millions", () => {
+  const document = {
+    context: "France · 2024",
+    sections: [{ page: 15, text: "Outillage 1,7 Md €" }],
+  };
+  const sales = { amount: "€1.7 billion", period: "2024", measure: "spending" };
+  assert.equal(numericDemandPassages(sales, document).length, 1);
+  assert.deepEqual(numericDemandPassages({ ...sales, amount: "€1.7 million" }, document), []);
+});
+
 test("SELL console hardware admits the supported euro amount", () => {
   const passages = numericDemandPassages(claim, sell.document);
   assert.equal(passages.length, 1);

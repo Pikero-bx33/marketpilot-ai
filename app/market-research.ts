@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { dropshippingCatalogue, type CatalogueCategory } from "./dropshipping-catalogue";
-import { citedText } from "./live-report";
+import { citedText, type CitedText } from "./live-report";
 import { marketCountryNames } from "./market-countries";
 
 export const marketCategory = z.enum(Object.keys(dropshippingCatalogue.categories) as CatalogueCategory[]);
@@ -34,6 +34,9 @@ export const marketResearchSchema = z.object({
 type Market = z.infer<typeof marketResearchSchema>;
 
 export type TargetMarket = Market & {
+  demandSources?: string[];
+  rejectedDemand?: CitedText[];
+  channelSearchIncomplete?: boolean;
   code: string;
   searched: boolean;
   purchaseEvidence: boolean;

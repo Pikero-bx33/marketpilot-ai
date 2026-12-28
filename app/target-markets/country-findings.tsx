@@ -30,7 +30,9 @@ export default function CountryFindings({ market, countryName, findingProspects 
         <p className={purchaseEvidence ? "pill met-pill" : "pill unknown-pill"}>
           {purchaseEvidence ? "Purchase evidence found" : "Unknown"}
         </p>
-        {!purchaseEvidence && <p className="small-note">The available sources did not establish recent category purchases in this country.</p>}
+        {!purchaseEvidence && <p className="small-note">{market.searched
+          ? "No recent sales figure passed the checks for this category and country."
+          : "Research did not complete."}</p>}
         {demandSignals.length > 0 && (
           <ul className="market-findings">
             {demandSignals.map(({ measure, amount, period, value, sourceUrls }, index) => (
@@ -42,10 +44,24 @@ export default function CountryFindings({ market, countryName, findingProspects 
             ))}
           </ul>
         )}
+        {!!market.demandSources?.length && <details>
+          <summary>Demand research sources ({market.demandSources.length})</summary>
+          <ReportCitations urls={market.demandSources} />
+        </details>}
+        {!!market.rejectedDemand?.length && <details>
+          <summary>Figures excluded from demand ({market.rejectedDemand.length})</summary>
+          <ul className="market-findings">
+            {market.rejectedDemand.map(({ value, sourceUrls }, index) => (
+              <li key={index}><p>{value}</p><ReportCitations urls={sourceUrls} /></li>
+            ))}
+          </ul>
+        </details>}
       </section>
 
       <section className="card-divider" aria-labelledby={`channels-${code}`}>
         <h3 id={`channels-${code}`}>Sales channels</h3>
+        <p className="small-note">General and specialist platforms with cited category pages or offers. Coverage depends on available sources.</p>
+        {market.channelSearchIncomplete && <p className="small-note">The marketplace search was incomplete.</p>}
         {channels.length ? (
           <ul className="market-findings">
             {channels.map(({ kind, name, value, sourceUrls, sellers }, index) => (

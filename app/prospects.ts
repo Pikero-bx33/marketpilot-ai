@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { citedText } from "./live-report";
 import { marketCategory, marketCountry } from "./market-research";
 
 export const prospectInput = z.object({
@@ -10,13 +9,16 @@ export const prospectInput = z.object({
 export const prospectResearchSchema = z.object({
   merchants: z.array(z.object({
     name: z.string(),
-    merchantType: z.enum(["specialistShop", "thirdPartySeller", "marketplaceOperator", "other"]),
     profileUrl: z.string(),
     profileTitle: z.string(),
-    profileKind: z.enum(["storefront", "sellerProfile", "productPage", "other"]),
-    sellerEvidence: z.object({ sellerName: z.string(), excerpt: z.string(), sourceUrls: z.array(z.string()) }),
-    categoryEvidence: citedText,
-    marketEvidence: citedText,
+    offerUrl: z.string(),
+    offer: z.string(),
+    sellerLabel: z.string(),
+    countryEvidence: z.string(),
+    rating: z.number().nullable(),
+    scale: z.enum(["5", "10", "100"]).nullable(),
+    reviews: z.number().int().nullable(),
+    feedbackExcerpt: z.string(),
   })),
 });
 
@@ -27,4 +29,15 @@ export type Prospect = {
   profileUrl: string;
   reason: string;
   sourceUrls: string[];
+  platform?: string;
+  rating?: number;
+  scale?: number;
+  reviews?: number;
+  reviewedAt?: string;
+};
+
+export type ProspectReport = {
+  prospects: Prospect[];
+  platforms: string[];
+  incomplete: string[];
 };

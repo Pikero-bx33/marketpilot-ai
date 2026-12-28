@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 import { dropshippingCatalogue } from "../dropshipping-catalogue";
 import type { MarketCountryOption } from "../market-countries";
 import type { MarketResearchReport } from "../market-research";
-import type { Prospect } from "../prospects";
+import type { ProspectReport } from "../prospects";
 import { formatResearchDate, ReportCitations } from "../report-layout";
 import { marketSearchId, marketSearchParam, parseMarketSearch, readMarketSearch, saveMarketSearch, type MarketSearchSnapshot } from "./market-search-session";
 import CountryFindings from "./country-findings";
@@ -74,10 +74,11 @@ function MarketSearch({ countryOptions, initialSnapshot, initialSearchId }: {
         body: JSON.stringify({ country, category: current.report.category }),
         signal: request.signal,
       });
-      const result = await response.json() as { prospects?: Prospect[]; error?: string };
+      const result = await response.json() as Partial<ProspectReport> & { error?: string };
       if (request.signal.aborted) return;
       if (response.ok && result.prospects) {
-        const shortlist = { country, status: "complete", prospects: result.prospects } as const;
+        const shortlist = { country, status: "complete", prospects: result.prospects,
+          platforms: result.platforms, incomplete: result.incomplete } as const;
         setProspectSearch(shortlist);
         showSnapshot({ ...current, shortlist });
       } else {
@@ -147,7 +148,10 @@ function MarketSearch({ countryOptions, initialSnapshot, initialSearchId }: {
         <section className="recommendation" aria-labelledby="market-recommendation">
           <p className="section-label">Merchant discovery priority</p>
           <h2 id="market-recommendation">
-            {recommendation ? `Start with ${countryName(recommendation.code)}` : "No clear first market"}
+            {recommendation ? `Start with ${countryName(recommendation.code)}` :
+              report.markets.length === 1 && report.markets[0].searched
+                ? `No verified sellers found in ${countryName(report.markets[0].code)}`
+                : "No clear first market"}
           </h2>
           <p>{recommendation?.reason ?? recommendationGap}</p>
           {recommendation && <ReportCitations urls={recommendation.sourceUrls} />}

@@ -2,7 +2,7 @@ type NumericClaim = { amount: string; period: string; measure: string };
 export type SourceDocument = { context: string; sections: { text: string; page?: number }[] };
 
 const currency = "(?:€|eur|usd|gbp|pln|czk|sek|dkk|huf|ron|bgn|£|\\$|zł|euros?)";
-const scale = "(?:milliards?|milliardes?|millions?|mill[oó]n(?:es)?|milioni?|migliaia|billion(?:s)?|thousand(?:s)?|mrd|mio|[mbk])";
+const scale = "(?:milliards?|milliardes?|millions?|mill[oó]n(?:es)?|milioni?|migliaia|billion(?:s)?|thousand(?:s)?|mrd|mds?|mio|[mbk])";
 const numeric = String.raw`[-+]?(?:\d{1,3}(?:[., '\u2019]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(?!\d)`;
 const figures = new RegExp(
   `(?<![\\p{L}\\d.,])(?:(?<prefix>${currency})\\s*)?(?<number>${numeric})(?:\\s*(?<scale>${scale})(?![\\p{L}\\d]|\\.\\d))?(?:\\s*(?:d['’]\\s*)?(?<suffix>${currency}|%|percent|pour cent)(?![\\p{L}\\d]))?`,
@@ -34,7 +34,7 @@ function readFigures(text: string) {
     const { prefix, number, scale, suffix } = match.groups ?? {};
     const unit = figureUnit(prefix ?? suffix);
     if (prefix && suffix && figureUnit(suffix) !== unit) return [];
-    const multiplier = !scale ? 1 : /^(?:b|billion|milliard|mrd)/.test(scale) ? 1_000_000_000
+    const multiplier = !scale ? 1 : /^(?:b|milliard|mrd|md)/.test(scale) ? 1_000_000_000
       : /^(?:k|thousand|migliaia)/.test(scale) ? 1000 : 1_000_000;
     const value = numberValue(number) * multiplier;
     return Number.isFinite(value) ? [{ value, unit, index: match.index, length: match[0].length }] : [];

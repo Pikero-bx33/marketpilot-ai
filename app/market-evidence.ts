@@ -11,7 +11,7 @@ export const demandMeasureLabels = {
 export const channelLabels = {
   sellerDirectory: "Seller directory",
   namedSellerOffers: "Offers with named sellers",
-  marketplaceListings: "Marketplace seller activity",
+  marketplaceListings: "Marketplace listings",
   retail: "Retail channel",
 };
 

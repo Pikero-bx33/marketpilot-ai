@@ -34,7 +34,7 @@ export async function verifyMarketDemand({ signals, category, country, apiKey, s
   signal: AbortSignal;
   sources: Map<string, ReturnType<typeof readMarketSource>>;
 }): Promise<DemandSignal[]> {
-  const gathered = await Promise.all(signals.slice(0, 3).map(async (claim) => {
+  const gathered = await Promise.all(signals.map(async (claim) => {
     const matches = await Promise.all(claim.sourceUrls.slice(0, 2).map(async (url) => {
       const key = new URL(url);
       key.hash = "";
